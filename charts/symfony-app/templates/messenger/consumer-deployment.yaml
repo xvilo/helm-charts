@@ -1,6 +1,7 @@
 {{- $context := . }}
 {{- with .Values.messenger.consumers }}
 {{- range . }}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,7 +9,7 @@ metadata:
   labels:
     app: {{ template "symfony-app.name" $context }}-consumer-{{ .name }}
 spec:
-  replicas: {{ default .replicas $context.Values.replicaCount }}
+  replicas: {{ default $context.Values.replicaCount .replicas }}
   selector:
     matchLabels:
       app: {{ template "symfony-app.name" $context }}-consumer-{{ .name }}

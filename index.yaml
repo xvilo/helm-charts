@@ -409,6 +409,29 @@ entries:
           description: "Dont add default volume mount of /app in init containers"
     apiVersion: v2
     appVersion: main
+    created: "2026-12-02T17:46:58.089238436Z"
+    description: A simple chart to deploy basic Symfony/PHP applications
+    digest: d5f7bec0ca68047362799dbb484e0d8d67ddfc699fdfcff800e7a0a747d58bd0
+    keywords:
+    - php
+    - symfony
+    - application
+    maintainers:
+    - name: xvilo
+      url: https://github.com/xvilo
+    name: symfony-app
+    sources:
+    - https://github.com/xvilo/helm-charts/tree/main/charts/symfony-app
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.6/symfony-app-0.6.6.tgz
+    version: 0.6.6
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: fixed
+          description: "Dont add default volume mount of /app in init containers"
+    apiVersion: v2
+    appVersion: main
     created: "2025-09-03T08:37:49.50085915Z"
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 0a67c0a1537743e7acdda7a7fdf101db308cb317fc4d74e0299f218059d8bfe5
@@ -865,4 +888,4 @@ entries:
     urls:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.1.0/symfony-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-10-10T08:45:16.315704456Z"
+generated: "2026-12-02T17:46:58.089431202Z"

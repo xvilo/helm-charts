@@ -1,9 +1,48 @@
 apiVersion: v1
 entries:
   airtrail:
+  - annotations:
+      artifacthub.io/changes: "- kind: changed\n  description: \"Updated AirTrail\
+        \ to 3.14.0 (roles and permissions, REST API and MCP server, configurable\
+        \ basemaps, calendar feed).\"\n- kind: security\n  description: \"Inline database\
+        \ password, database URL, OAuth client secret and API keys are stored in a\
+        \ Secret instead of plain env; existingSecret can point to your own.\"\n-\
+        \ kind: security\n  description: \"Pod runs as UID 1000 with a read-only root\
+        \ filesystem, no capabilities, RuntimeDefault seccomp and no service account\
+        \ token.\"\n- kind: added\n  description: \"Settings for integrations (AeroDataBox,\
+        \ OpenAIP, aircraft photos), basemaps, addressHeader, xffDepth, bodySizeLimit\
+        \ and oauth.allowInsecureHttp.\"\n- kind: added\n  description: \"database.url,\
+        \ env, envFrom, extraVolumes, extraVolumeMounts, podLabels, configurable probes\
+        \ and strategy, ServiceAccount.\"\n- kind: added\n  description: \"Optional\
+        \ NetworkPolicy (networkPolicy.enabled).\"\n- kind: changed\n  description:\
+        \ \"origin defaults to the ingress host; Recreate deployment strategy.\"\n\
+        - kind: fixed\n  description: \"Probes use the /api/ping health endpoint,\
+        \ with a startup probe that allows time for migrations.\"\n- kind: fixed\n\
+        \  description: \"image.tag with a leading v no longer renders as vv; empty\
+        \ ingress.tls.secretName is omitted.\"\n- kind: fixed\n  description: \"Pod\
+        \ restarts when the Secret contents change.\"\n"
+    apiVersion: v2
+    appVersion: 3.14.0
+    created: '2026-12-03T20:26:39.973583231Z'
+    description: A modern, open-source personal flight tracking system.
+    digest: 7d9e4da1efcf17fc79eccd0bc20ed3902ce0bf654f8f6a0ecc407d27c7c99813
+    home: https://airtrail.johan.ohly.dk
+    icon: https://raw.githubusercontent.com/johanohly/AirTrail/main/static/icon-512.png
+    keywords:
+    - airtrail
+    - flights
+    - travel
+    - self-hosted
+    name: airtrail
+    sources:
+    - https://github.com/johanohly/AirTrail
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/airtrail-0.4.0/airtrail-0.4.0.tgz
+    version: 0.4.0
   - apiVersion: v2
     appVersion: 3.11.1
-    created: "2026-10-10T08:45:16.315568797Z"
+    created: '2026-10-10T08:45:16.315568797Z'
     description: A modern, open-source personal flight tracking system.
     digest: 8ace7fbb9d2fddec8d27feaa8d483977c91ba6b8ea12d9265e64f4b05d2a1463
     home: https://airtrail.johan.ohly.dk
@@ -21,7 +60,7 @@ entries:
     version: 0.3.0
   - apiVersion: v2
     appVersion: 3.11.1
-    created: "2026-06-29T14:36:06.105679811Z"
+    created: '2026-06-29T14:36:06.105679811Z'
     description: A modern, open-source personal flight tracking system.
     digest: 3f7661f4aeab03dac7fe9f4daf10d20894864818db491734a250a3340afd5710
     home: https://airtrail.johan.ohly.dk
@@ -39,7 +78,7 @@ entries:
     version: 0.2.2
   - apiVersion: v2
     appVersion: 3.10.0
-    created: "2026-06-28T13:53:41.058944542Z"
+    created: '2026-06-28T13:53:41.058944542Z'
     description: A modern, open-source personal flight tracking system.
     digest: 13a658e7ffce390987ffe1e20a875ecf9d73c256a648d8f09d2af83b10352867
     home: https://airtrail.johan.ohly.dk
@@ -57,7 +96,7 @@ entries:
     version: 0.2.1
   - apiVersion: v2
     appVersion: 3.8.1
-    created: "2026-06-28T12:28:36.632517151Z"
+    created: '2026-06-28T12:28:36.632517151Z'
     description: A modern, open-source personal flight tracking system.
     digest: 087b423de16540fc85fd681e9c93291f80dc161c66f2e5e70135e764c2f96b37
     home: https://airtrail.johan.ohly.dk
@@ -75,7 +114,7 @@ entries:
     version: 0.2.0
   - apiVersion: v2
     appVersion: 3.8.1
-    created: "2026-06-28T09:49:06.608600677Z"
+    created: '2026-06-28T09:49:06.608600677Z'
     description: A modern, open-source personal flight tracking system.
     digest: 13bd665202f58e5819debc92b295d7c477b5936aa61f946ea450db0533687453
     home: https://airtrail.johan.ohly.dk
@@ -92,9 +131,45 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/airtrail-0.1.0/airtrail-0.1.0.tgz
     version: 0.1.0
   intel-gpu-exporter:
+  - annotations:
+      artifacthub.io/changes: "- kind: changed\n  description: \"Image is pinned by\
+        \ digest to the current Docker Hub \\\"latest\\\" build (image.digest); set\
+        \ it to \\\"\\\" to pull by tag.\"\n- kind: security\n  description: \"ServiceAccount\
+        \ token is no longer mounted (serviceAccount.automount defaults to false);\
+        \ root filesystem is read-only.\"\n- kind: added\n  description: \"Optional\
+        \ prometheus-operator ServiceMonitor (serviceMonitor.enabled) with a node\
+        \ label per target.\"\n- kind: added\n  description: \"Optional NetworkPolicy\
+        \ (networkPolicy.enabled) allowing only ingress to the metrics port.\"\n-\
+        \ kind: added\n  description: \"refreshPeriodMs, env, envFrom, priorityClassName\
+        \ and service.annotations values.\"\n- kind: added\n  description: \"Liveness\
+        \ and readiness probes on /metrics.\"\n- kind: fixed\n  description: \"Container\
+        \ port is always 9100, so changing service.port no longer breaks the pod.\"\
+        \n- kind: removed\n  description: \"valuesSchema.yaml, which Helm never read.\"\
+        \n"
+    apiVersion: v2
+    appVersion: latest
+    created: '2026-12-03T20:26:12.334944624Z'
+    description: Prometheus exporter for Intel GPU metrics from intel_gpu_top, run
+      as a DaemonSet on Intel GPU nodes.
+    digest: 6a9bed6bd248cb4eb2a7b8bd6d9ca4235dcf2759558382084681df9ca050f579
+    home: https://github.com/AndrewGolikov55/intel-gpu-exporter
+    icon: https://raw.githubusercontent.com/cncf/artwork/main/projects/prometheus/icon/color/prometheus-icon-color.png
+    keywords:
+    - intel
+    - gpu
+    - prometheus
+    - exporter
+    name: intel-gpu-exporter
+    sources:
+    - https://github.com/AndrewGolikov55/intel-gpu-exporter
+    - https://hub.docker.com/r/andrewgolikov55/intel-gpu-exporter
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/intel-gpu-exporter-0.2.0/intel-gpu-exporter-0.2.0.tgz
+    version: 0.2.0
   - apiVersion: v2
     appVersion: latest
-    created: "2025-10-09T14:35:51.542614868Z"
+    created: '2025-10-09T14:35:51.542614868Z'
     description: Python based metrics exporter for Prometheus.
     digest: 2bd6ca8113126b1cf3663a289e932c7f56ff36db66e5e578fd58ac8975e4c395
     name: intel-gpu-exporter
@@ -104,30 +179,24 @@ entries:
     version: 0.1.0
   isponsorblocktv:
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "config.json is now stored in a Secret instead of a ConfigMap; existingSecret can point to your own."
-        - kind: security
-          description: "Pod runs as non-root with a read-only root filesystem, no capabilities and no service account token."
-        - kind: added
-          description: "Config options minimum_skip_length, auto_play, join_name, use_proxy and sponsorblock_api_url."
-        - kind: added
-          description: "env, envFrom, debug, httpTracing and extraArgs values."
-        - kind: added
-          description: "Optional NetworkPolicy (networkPolicy.enabled)."
-        - kind: changed
-          description: "Default skip_categories adds hook and drops poi_highlight, which is not a skip category."
-        - kind: fixed
-          description: "Pod restarts when the config changes."
-        - kind: fixed
-          description: "Config resource is named per release, so several releases can share a namespace."
-        - kind: fixed
-          description: "Recreate strategy, so two pods never control the same device during an upgrade."
-        - kind: fixed
-          description: "serviceAccount values now create a ServiceAccount; unused replicaCount removed."
+      artifacthub.io/changes: "- kind: security\n  description: \"config.json is now\
+        \ stored in a Secret instead of a ConfigMap; existingSecret can point to your\
+        \ own.\"\n- kind: security\n  description: \"Pod runs as non-root with a read-only\
+        \ root filesystem, no capabilities and no service account token.\"\n- kind:\
+        \ added\n  description: \"Config options minimum_skip_length, auto_play, join_name,\
+        \ use_proxy and sponsorblock_api_url.\"\n- kind: added\n  description: \"\
+        env, envFrom, debug, httpTracing and extraArgs values.\"\n- kind: added\n\
+        \  description: \"Optional NetworkPolicy (networkPolicy.enabled).\"\n- kind:\
+        \ changed\n  description: \"Default skip_categories adds hook and drops poi_highlight,\
+        \ which is not a skip category.\"\n- kind: fixed\n  description: \"Pod restarts\
+        \ when the config changes.\"\n- kind: fixed\n  description: \"Config resource\
+        \ is named per release, so several releases can share a namespace.\"\n- kind:\
+        \ fixed\n  description: \"Recreate strategy, so two pods never control the\
+        \ same device during an upgrade.\"\n- kind: fixed\n  description: \"serviceAccount\
+        \ values now create a ServiceAccount; unused replicaCount removed.\"\n"
     apiVersion: v2
     appVersion: 2.11.0
-    created: "2026-12-03T20:17:49.935859202Z"
+    created: '2026-12-03T20:17:49.935859202Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: e81cdd0aa290795faf213f027cc46954bc458782da5ac7d95b533638fd26f8a4
     home: https://github.com/dmunozv04/iSponsorBlockTV
@@ -140,12 +209,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.1.0/isponsorblocktv-1.1.0.tgz
     version: 1.1.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV to 2.11.0 (fixes blind SSRF in DIAL auto discovery)."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ to 2.11.0 (fixes blind SSRF in DIAL auto discovery).\"\n"
     apiVersion: v2
     appVersion: 2.11.0
-    created: "2026-12-03T20:07:51.91184733Z"
+    created: '2026-12-03T20:07:51.91184733Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: 0a3a3d6251c76ddebba14f169de0374dbe02ed6f6fc934c32e8260c18762775f
     name: isponsorblocktv
@@ -154,12 +222,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.6/isponsorblocktv-1.0.6.tgz
     version: 1.0.6
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.9.0
-    created: "2026-07-12T16:02:32.67136738Z"
+    created: '2026-07-12T16:02:32.67136738Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: c20d45ba3188ddbb7e095c94a7135d4cb3801cc205e590bfaecbfe53cc7ec349
     name: isponsorblocktv
@@ -168,12 +235,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.5/isponsorblocktv-1.0.5.tgz
     version: 1.0.5
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.10.0
-    created: "2026-06-21T07:07:20.794069709Z"
+    created: '2026-06-21T07:07:20.794069709Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: 76a0d985c4f2005415f4889825208534b7286f406234496bacfb07ff13d6760a
     name: isponsorblocktv
@@ -182,12 +248,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.4/isponsorblocktv-1.0.4.tgz
     version: 1.0.4
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.7.0
-    created: "2026-04-25T18:13:23.856882823Z"
+    created: '2026-04-25T18:13:23.856882823Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: 5abc8c6c11fd0e5bf586deebf8276f1e5d67eceb044bac88c7dd72f893e45cf3
     name: isponsorblocktv
@@ -196,12 +261,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.3/isponsorblocktv-1.0.3.tgz
     version: 1.0.3
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.6.1
-    created: "2025-12-16T18:57:57.959537624Z"
+    created: '2025-12-16T18:57:57.959537624Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: 65ca9d77bfe9291712b99da51ce140f1fd666131d3249bc3596b323d5f0b8573
     name: isponsorblocktv
@@ -210,12 +274,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.2/isponsorblocktv-1.0.2.tgz
     version: 1.0.2
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.6.0
-    created: "2025-08-20T08:16:18.000169854Z"
+    created: '2025-08-20T08:16:18.000169854Z'
     description: SponsorBlock client for all YouTube TV clients.
     digest: 92826be07271f78745472099f0f47e509e7eac53089dd8d0286e3fc26e4a1053
     name: isponsorblocktv
@@ -224,12 +287,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.1/isponsorblocktv-1.0.1.tgz
     version: 1.0.1
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.4.0
-    created: "2025-04-21T17:55:58.700730249Z"
+    created: '2025-04-21T17:55:58.700730249Z'
     description: A Helm chart for Kubernetes
     digest: 2e16ddb8ad9d885946f1fa3e4893e1eb5091a80ae5e0b90fc51918085ecad071
     name: isponsorblocktv
@@ -238,12 +300,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.0/isponsorblocktv-1.0.0.tgz
     version: 1.0.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.3.1
-    created: "2025-03-11T21:25:16.431805128Z"
+    created: '2025-03-11T21:25:16.431805128Z'
     description: A Helm chart for Kubernetes
     digest: a12943f96c996519bcf111be8cb80e8fc545861e39da9f905929a56b18cb5caa
     name: isponsorblocktv
@@ -252,12 +313,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-0.1.5/isponsorblocktv-0.1.5.tgz
     version: 0.1.5
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.3.0
-    created: "2025-03-11T21:24:34.167058078Z"
+    created: '2025-03-11T21:24:34.167058078Z'
     description: A Helm chart for Kubernetes
     digest: d08b01170777a90ab7fb06a37a2672687fb1985127c5d570d53f7742a9114124
     name: isponsorblocktv
@@ -266,12 +326,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-0.1.4/isponsorblocktv-0.1.4.tgz
     version: 0.1.4
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated iSponsorBlockTV Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated iSponsorBlockTV\
+        \ Version.\"\n"
     apiVersion: v2
     appVersion: 2.2.1
-    created: "2025-02-08T16:22:24.971812706Z"
+    created: '2025-02-08T16:22:24.971812706Z'
     description: A Helm chart for Kubernetes
     digest: fc009542ca9a32013598ecf2a3c179ad5ad12ad01914972a02fa131ca7ccbc0f
     name: isponsorblocktv
@@ -281,7 +340,7 @@ entries:
     version: 0.1.3
   - apiVersion: v2
     appVersion: 2.0.8
-    created: "2024-06-04T10:16:54.576543673Z"
+    created: '2024-06-04T10:16:54.576543673Z'
     description: A Helm chart for Kubernetes
     digest: 26b835c41db6481374febfa89efe773c61beb475ed8581f8fe7baf34b93e6908
     name: isponsorblocktv
@@ -291,7 +350,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 2.0.6
-    created: "2024-06-04T10:15:16.937798319Z"
+    created: '2024-06-04T10:15:16.937798319Z'
     description: A Helm chart for Kubernetes
     digest: 47828f054795e24e01a34a300ef85d14e68caa760cca8571afbcc14102018ba4
     name: isponsorblocktv
@@ -301,7 +360,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 2.0.6
-    created: "2024-05-24T21:01:55.7733006Z"
+    created: '2024-05-24T21:01:55.7733006Z'
     description: A Helm chart for Kubernetes
     digest: a8c3af0c5d0ec8ccd4d62386636238cfd85e087d5d88c4d25f10e3d2d0ba44c1
     name: isponsorblocktv
@@ -310,9 +369,42 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-0.1.0/isponsorblocktv-0.1.0.tgz
     version: 0.1.0
   jackett:
+  - annotations:
+      artifacthub.io/changes: "- kind: changed\n  description: \"Updated Jackett to\
+        \ 0.25.84 (now built on .NET 10).\"\n- kind: added\n  description: \"jackett.puid,\
+        \ pgid, tz, umask, autoUpdate and runOpts for the linuxserver.io image settings.\"\
+        \n- kind: added\n  description: \"env, envFrom, containerPort, service.annotations\
+        \ and service.nodePort values.\"\n- kind: added\n  description: \"Startup,\
+        \ liveness and readiness probes on Jackett's /health endpoint, enabled by\
+        \ default.\"\n- kind: added\n  description: \"persistence.enabled, existingClaim\
+        \ and annotations.\"\n- kind: added\n  description: \"runVolume for running\
+        \ with a read-only root filesystem or as non-root.\"\n- kind: added\n  description:\
+        \ \"Optional NetworkPolicy (networkPolicy.enabled).\"\n- kind: added\n  description:\
+        \ \"Chart README.\"\n- kind: security\n  description: \"The service account\
+        \ token is no longer mounted into the pod.\"\n- kind: fixed\n  description:\
+        \ \"Recreate strategy, so the old and new pod never share /config during an\
+        \ upgrade.\"\n- kind: fixed\n  description: \"Container port no longer follows\
+        \ service.port; changing the service port no longer breaks the pod.\"\n- kind:\
+        \ fixed\n  description: \"Helm test checks /health instead of following redirects\
+        \ from /.\"\n"
+    apiVersion: v2
+    appVersion: 0.25.84
+    created: '2026-12-03T20:26:24.08659327Z'
+    description: API Support for your favorite torrent trackers
+    digest: 2ed0d08346219349ed2aa35ca4345a54cd0041861b91debcdb98e8c222579c35
+    home: https://github.com/Jackett/Jackett
+    icon: https://raw.githubusercontent.com/Jackett/Jackett/master/src/Jackett.Common/Content/jacket_medium.png
+    name: jackett
+    sources:
+    - https://github.com/Jackett/Jackett
+    - https://github.com/linuxserver/docker-jackett
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/jackett-1.4.0/jackett-1.4.0.tgz
+    version: 1.4.0
   - apiVersion: v2
     appVersion: 0.24.2092
-    created: "2026-06-21T07:07:20.947987716Z"
+    created: '2026-06-21T07:07:20.947987716Z'
     description: API Support for your favorite torrent trackers
     digest: f4a221aa153cd87a5302c6c2206949a41f7f17967ce423b9f4b5c1cf4450c5df
     icon: https://avatars.githubusercontent.com/u/15383019?s=48&v=4
@@ -323,7 +415,7 @@ entries:
     version: 1.3.0
   - apiVersion: v2
     appVersion: 0.24.82
-    created: "2025-10-06T19:32:13.496354311Z"
+    created: '2025-10-06T19:32:13.496354311Z'
     description: API Support for your favorite torrent trackers
     digest: 883d289a3b49b1f6b5c5cdeab2a68bac98dc28b49686922e7b13506db416e6ba
     icon: https://avatars.githubusercontent.com/u/15383019?s=48&v=4
@@ -334,7 +426,7 @@ entries:
     version: 1.2.0
   - apiVersion: v2
     appVersion: 0.22.2117
-    created: "2025-08-20T08:16:18.21292559Z"
+    created: '2025-08-20T08:16:18.21292559Z'
     description: API Support for your favorite torrent trackers
     digest: d193fd3c054bd585914c2778670ddefb27b8d8e0fb59cd4033c1ea436c4707fd
     icon: https://avatars.githubusercontent.com/u/15383019?s=48&v=4
@@ -345,7 +437,7 @@ entries:
     version: 1.1.1
   - apiVersion: v2
     appVersion: 0.22.1800
-    created: "2025-04-21T17:45:02.232219646Z"
+    created: '2025-04-21T17:45:02.232219646Z'
     description: API Support for your favorite torrent trackers
     digest: e5ca42c55706a1e09b41b3d101be81d5b84a18938affa84985140d52bcc3941a
     icon: https://avatars.githubusercontent.com/u/15383019?s=48&v=4
@@ -357,7 +449,7 @@ entries:
   mastodon:
   - apiVersion: v2
     appVersion: v4.1.2
-    created: "2023-05-22T18:32:30.014391129Z"
+    created: '2023-05-22T18:32:30.014391129Z'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -376,7 +468,7 @@ entries:
     version: 0.3.1
   - apiVersion: v2
     appVersion: v4.1.2
-    created: "2023-05-07T15:10:58.527283264Z"
+    created: '2023-05-07T15:10:58.527283264Z'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -395,7 +487,7 @@ entries:
     version: 0.3.0
   - apiVersion: v2
     appVersion: v4.1.2
-    created: "2023-05-07T14:18:24.850234391Z"
+    created: '2023-05-07T14:18:24.850234391Z'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -414,7 +506,7 @@ entries:
     version: 0.2.0
   - apiVersion: v2
     appVersion: v4.1.2
-    created: "2023-05-07T09:59:53.569954369Z"
+    created: '2023-05-07T09:59:53.569954369Z'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -429,36 +521,31 @@ entries:
     version: 0.1.0
   stonker:
   - annotations:
-      artifacthub.io/changes: |
-        - kind: changed
-          description: "Update backend to 0.3.0 and frontend to 0.4.0 (manual broker sync re-run and automatic retry; adds a database migration)."
-        - kind: fixed
-          description: "Default backend image tag 0.2.0 did not exist; backend and frontend tags are now set separately."
-        - kind: fixed
-          description: "Default CORS origin escapes the ingress host, so dots no longer match any character."
-        - kind: fixed
-          description: "Pods restart when the JWT keys change."
-        - kind: fixed
-          description: "ingress.tls.secretName defaults to <fullname>-tls instead of an empty name."
-        - kind: security
-          description: "Plain-string database password and market-data API keys are stored in the chart Secret instead of the pod spec."
-        - kind: security
-          description: "No service account token is mounted; RuntimeDefault seccomp and allowPrivilegeEscalation false by default."
-        - kind: added
-          description: "existingSecret to load credentials (APP_SECRET, DATABASE_PASSWORD, API keys) from your own Secret."
-        - kind: added
-          description: "app.debug, app.defaultUri, env, envFrom, worker.timeLimit, worker.extraArgs and migrate.resources values."
-        - kind: added
-          description: "podAnnotations, podSecurityContext, securityContext, nodeSelector, tolerations, affinity, nameOverride and fullnameOverride."
-        - kind: added
-          description: "Optional NetworkPolicy (networkPolicy.enabled)."
-        - kind: added
-          description: "Frontend liveness probe, NOTES.txt and a rewritten README."
-        - kind: changed
-          description: "Rendering fails early when database.host or database.name is not set."
+      artifacthub.io/changes: "- kind: changed\n  description: \"Update backend to\
+        \ 0.3.0 and frontend to 0.4.0 (manual broker sync re-run and automatic retry;\
+        \ adds a database migration).\"\n- kind: fixed\n  description: \"Default backend\
+        \ image tag 0.2.0 did not exist; backend and frontend tags are now set separately.\"\
+        \n- kind: fixed\n  description: \"Default CORS origin escapes the ingress\
+        \ host, so dots no longer match any character.\"\n- kind: fixed\n  description:\
+        \ \"Pods restart when the JWT keys change.\"\n- kind: fixed\n  description:\
+        \ \"ingress.tls.secretName defaults to <fullname>-tls instead of an empty\
+        \ name.\"\n- kind: security\n  description: \"Plain-string database password\
+        \ and market-data API keys are stored in the chart Secret instead of the pod\
+        \ spec.\"\n- kind: security\n  description: \"No service account token is\
+        \ mounted; RuntimeDefault seccomp and allowPrivilegeEscalation false by default.\"\
+        \n- kind: added\n  description: \"existingSecret to load credentials (APP_SECRET,\
+        \ DATABASE_PASSWORD, API keys) from your own Secret.\"\n- kind: added\n  description:\
+        \ \"app.debug, app.defaultUri, env, envFrom, worker.timeLimit, worker.extraArgs\
+        \ and migrate.resources values.\"\n- kind: added\n  description: \"podAnnotations,\
+        \ podSecurityContext, securityContext, nodeSelector, tolerations, affinity,\
+        \ nameOverride and fullnameOverride.\"\n- kind: added\n  description: \"Optional\
+        \ NetworkPolicy (networkPolicy.enabled).\"\n- kind: added\n  description:\
+        \ \"Frontend liveness probe, NOTES.txt and a rewritten README.\"\n- kind:\
+        \ changed\n  description: \"Rendering fails early when database.host or database.name\
+        \ is not set.\"\n"
     apiVersion: v2
     appVersion: 0.3.0
-    created: "2026-12-03T20:26:52.781626872Z"
+    created: '2026-12-03T20:26:52.781626872Z'
     description: Self-hosted stocks & ETF portfolio tracker (Symfony API + React SPA)
     digest: 4074d1f8bdb8bcfb28ece01300bbfe5e39c12a4fc30d6f4729dc6286bcf24c39
     home: https://github.com/xvilo/stonker-backend
@@ -471,12 +558,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/stonker-0.2.0/stonker-0.2.0.tgz
     version: 0.2.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: security
-          description: "Updated app Version."
+      artifacthub.io/changes: "- kind: security\n  description: \"Updated app Version.\"\
+        \n"
     apiVersion: v2
     appVersion: 0.2.0
-    created: "2026-08-24T10:17:20.978168904Z"
+    created: '2026-08-24T10:17:20.978168904Z'
     description: Self-hosted stocks & ETF portfolio tracker (Symfony API + React SPA)
     digest: ed4bd463a76a62d94623663ad9b7d849a9cd955394eedd7163c83a71fd834c97
     name: stonker
@@ -486,7 +572,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-06-21T16:48:52.303750537Z"
+    created: '2026-06-21T16:48:52.303750537Z'
     description: Self-hosted stocks & ETF portfolio tracker (Symfony API + React SPA)
     digest: 514f9f0486744e9f23d1785c7f2217e982832442a3168f64b98c26d892f3393e
     name: stonker
@@ -496,12 +582,11 @@ entries:
     version: 0.1.0
   symfony-app:
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Dont add default volume mount of /app in init containers"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Dont add default volume\
+        \ mount of /app in init containers\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2026-12-02T17:46:58.089238436Z"
+    created: '2026-12-02T17:46:58.089238436Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: d5f7bec0ca68047362799dbb484e0d8d67ddfc699fdfcff800e7a0a747d58bd0
     keywords:
@@ -519,12 +604,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.6/symfony-app-0.6.6.tgz
     version: 0.6.6
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Dont add default volume mount of /app in init containers"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Dont add default volume\
+        \ mount of /app in init containers\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2025-09-03T08:37:49.50085915Z"
+    created: '2025-09-03T08:37:49.50085915Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 0a67c0a1537743e7acdda7a7fdf101db308cb317fc4d74e0299f218059d8bfe5
     keywords:
@@ -542,12 +626,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.5/symfony-app-0.6.5.tgz
     version: 0.6.5
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Dont add default volume mount of /app in init containers"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Dont add default volume\
+        \ mount of /app in init containers\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2025-09-03T08:31:55.191745775Z"
+    created: '2025-09-03T08:31:55.191745775Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 6005d0b507141e0b7f1730a989c6c7619327285313e1ee42616bd78c9069a716
     keywords:
@@ -565,12 +648,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.4/symfony-app-0.6.4.tgz
     version: 0.6.4
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Dont add default volume mount of /app in init containers"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Dont add default volume\
+        \ mount of /app in init containers\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2025-09-03T08:28:27.747680557Z"
+    created: '2025-09-03T08:28:27.747680557Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 3abc06fad19e918255609a5fd796ecfb20f60704f933fc4e20c30199ae3e02dc
     keywords:
@@ -588,14 +670,13 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.3/symfony-app-0.6.3.tgz
     version: 0.6.3
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Added the ability to inject environment variables from a non-helm managed configmap."
-        - kind: fixed
-          description: "The configmap not correctly being used with consumer."
+      artifacthub.io/changes: "- kind: added\n  description: \"Added the ability to\
+        \ inject environment variables from a non-helm managed configmap.\"\n- kind:\
+        \ fixed\n  description: \"The configmap not correctly being used with consumer.\"\
+        \n"
     apiVersion: v2
     appVersion: main
-    created: "2024-07-23T13:58:27.180731254Z"
+    created: '2024-07-23T13:58:27.180731254Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 21f62fa1bf6066839fea026eab375b46e4f9ac3850baaf3e5aa93ccc0cb1e343
     keywords:
@@ -613,12 +694,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.2/symfony-app-0.6.2.tgz
     version: 0.6.2
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Added the ability to inject environment variables from a non-helm managed configmap."
+      artifacthub.io/changes: "- kind: added\n  description: \"Added the ability to\
+        \ inject environment variables from a non-helm managed configmap.\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2024-07-23T12:31:24.091013527Z"
+    created: '2024-07-23T12:31:24.091013527Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: d376b370b901bfab1167a3094a9e9dbd2f76a28d43bde2a047f6b7dc45d4613e
     keywords:
@@ -636,12 +716,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.1/symfony-app-0.6.1.tgz
     version: 0.6.1
   - annotations:
-      artifacthub.io/changes: |
-        - kind: removed
-          description: "Removed php-fpm specific image options, for now."
+      artifacthub.io/changes: "- kind: removed\n  description: \"Removed php-fpm specific\
+        \ image options, for now.\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2024-06-26T06:56:35.100247048Z"
+    created: '2024-06-26T06:56:35.100247048Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 78f50d4ed1ed2c459ef74752d9398e54e0b5329ea0d2f378bfc148b0326078cd
     keywords:
@@ -659,12 +738,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.6.0/symfony-app-0.6.0.tgz
     version: 0.6.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Properly quote variables"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Properly quote variables\"\
+        \n"
     apiVersion: v2
     appVersion: main
-    created: "2024-06-25T17:13:02.060249533Z"
+    created: '2024-06-25T17:13:02.060249533Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 3170b3a3a19bc33dd0d1d08f39218169cac7280de475ef34a4db0d75e7e4ffae
     keywords:
@@ -682,12 +760,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.5.3/symfony-app-0.5.3.tgz
     version: 0.5.3
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Fix deployment not using correct variable"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Fix deployment not\
+        \ using correct variable\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2024-06-25T17:01:33.511811055Z"
+    created: '2024-06-25T17:01:33.511811055Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: cceabf28a986a00d781aca4081b91ddad86404863f7685a40950290df10b5c74
     keywords:
@@ -705,12 +782,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.5.2/symfony-app-0.5.2.tgz
     version: 0.5.2
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Run deploy hooks post-upgrade"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Run deploy hooks post-upgrade\"\
+        \n"
     apiVersion: v2
     appVersion: main
-    created: "2024-01-31T10:29:18.332739137Z"
+    created: '2024-01-31T10:29:18.332739137Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 91a69ec438cf2c2034d3164c013d6d9e76f8adfb65ef2fcfa7a475a5659de7f9
     keywords:
@@ -728,16 +804,13 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.5.1/symfony-app-0.5.1.tgz
     version: 0.5.1
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Add helm deploy hook configuration"
-        - kind: added
-          description: "Add ability to add container start command(s)"
-        - kind: added
-          description: "Add ability to control both fpm and php tag with .Values.release"
+      artifacthub.io/changes: "- kind: added\n  description: \"Add helm deploy hook\
+        \ configuration\"\n- kind: added\n  description: \"Add ability to add container\
+        \ start command(s)\"\n- kind: added\n  description: \"Add ability to control\
+        \ both fpm and php tag with .Values.release\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2024-01-31T09:49:56.074935031Z"
+    created: '2024-01-31T09:49:56.074935031Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 9fd63b3361fc72abce38f0a4993ae2d25c267142b3b906e06777b9abfaa608d9
     keywords:
@@ -755,12 +828,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.5.0/symfony-app-0.5.0.tgz
     version: 0.5.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Add the ability to supply environment variables"
+      artifacthub.io/changes: "- kind: added\n  description: \"Add the ability to\
+        \ supply environment variables\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-08-17T10:42:51.714239201Z"
+    created: '2023-08-17T10:42:51.714239201Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 72294b713102eb6e4598592638f54134a2e816c3e6d32255c37e66171e7434e1
     keywords:
@@ -778,12 +850,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.4.2/symfony-app-0.4.2.tgz
     version: 0.4.2
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Added the option to copy over the source from the FPM image into the nginx container"
+      artifacthub.io/changes: "- kind: added\n  description: \"Added the option to\
+        \ copy over the source from the FPM image into the nginx container\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-08-17T09:40:11.355234441Z"
+    created: '2023-08-17T09:40:11.355234441Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 53efa29772367e9ef378c27512911ef2704ec31a9e0a24add122ac83b510e2be
     keywords:
@@ -801,12 +872,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.4.1/symfony-app-0.4.1.tgz
     version: 0.4.1
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Added the option to spawn Symfony Messenger consumers"
+      artifacthub.io/changes: "- kind: added\n  description: \"Added the option to\
+        \ spawn Symfony Messenger consumers\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-05-22T18:32:30.214007111Z"
+    created: '2023-05-22T18:32:30.214007111Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: b474eb48779a815a535162f8461884c3f358922457cfa5d31174137e777752b9
     keywords:
@@ -824,12 +894,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.4.0/symfony-app-0.4.0.tgz
     version: 0.4.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Add the postgres operator values needed as env vars"
+      artifacthub.io/changes: "- kind: added\n  description: \"Add the postgres operator\
+        \ values needed as env vars\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-05-21T13:37:37.429076941Z"
+    created: '2023-05-21T13:37:37.429076941Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: f2b0236ff597bd865ffaa76b6d19c8ec56653d76740c97a7f34a4ee4e221f4e2
     keywords:
@@ -847,12 +916,11 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.3.1/symfony-app-0.3.1.tgz
     version: 0.3.1
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Support for postgres operator"
+      artifacthub.io/changes: "- kind: added\n  description: \"Support for postgres\
+        \ operator\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-05-20T09:33:32.988302457Z"
+    created: '2023-05-20T09:33:32.988302457Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 14405f00c3296dd2962412d3bb6a08ddad1751d59a98100b6e8e9d55134aaf82
     keywords:
@@ -870,14 +938,12 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.3.0/symfony-app-0.3.0.tgz
     version: 0.3.0
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Correctly add pod annotations with values override if none are supplied"
-        - kind: added
-          description: "An option to not run the composer install init container"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Correctly add pod annotations\
+        \ with values override if none are supplied\"\n- kind: added\n  description:\
+        \ \"An option to not run the composer install init container\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-03-27T08:44:22.870963762Z"
+    created: '2023-03-27T08:44:22.870963762Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 26175b6bbc628fc73ae39d488c11bf8ba0005c32db704e233116e5903b51d022
     keywords:
@@ -895,14 +961,12 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.2.2/symfony-app-0.2.2.tgz
     version: 0.2.2
   - annotations:
-      artifacthub.io/changes: |
-        - kind: fixed
-          description: "Correctly add pod annotations with values override if none are supplied"
-        - kind: added
-          description: "An option to not run the composer install init container"
+      artifacthub.io/changes: "- kind: fixed\n  description: \"Correctly add pod annotations\
+        \ with values override if none are supplied\"\n- kind: added\n  description:\
+        \ \"An option to not run the composer install init container\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-03-24T15:14:59.787487072Z"
+    created: '2023-03-24T15:14:59.787487072Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: 76b196d93649723dad33a4d8a8cbb72b955f5bc3e37a0f59bea08f9701e5ce3b
     keywords:
@@ -920,20 +984,16 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.2.1/symfony-app-0.2.1.tgz
     version: 0.2.1
   - annotations:
-      artifacthub.io/changes: |
-        - kind: added
-          description: "Ability add custom init containers through values file."
-        - kind: added
-          description: "Add Pyroscope support, enabled and configure through the values file."
-        - kind: changed
-          description: "Update the chart.yaml file to add more configs."
-        - kind: changed
-          description: "Update the source configuration to use .Chart.appVersion as fallback"
-        - kind: fixed
-          description: "Uniformly add environment variables to all containers."
+      artifacthub.io/changes: "- kind: added\n  description: \"Ability add custom\
+        \ init containers through values file.\"\n- kind: added\n  description: \"\
+        Add Pyroscope support, enabled and configure through the values file.\"\n\
+        - kind: changed\n  description: \"Update the chart.yaml file to add more configs.\"\
+        \n- kind: changed\n  description: \"Update the source configuration to use\
+        \ .Chart.appVersion as fallback\"\n- kind: fixed\n  description: \"Uniformly\
+        \ add environment variables to all containers.\"\n"
     apiVersion: v2
     appVersion: main
-    created: "2023-03-20T08:25:21.94030678Z"
+    created: '2023-03-20T08:25:21.94030678Z'
     description: A simple chart to deploy basic Symfony/PHP applications
     digest: ae00c833a90b0ac3ef5d1a2a280ec1e2fab0af7b131392e3cba4e3a1a30d020b
     keywords:
@@ -952,7 +1012,7 @@ entries:
     version: 0.2.0
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2023-03-19T13:03:01.854971849Z"
+    created: '2023-03-19T13:03:01.854971849Z'
     description: A Helm chart for Kubernetes
     digest: b080250048e8aeec84d381ac921d50f13cf1c01fd93f2d9f4c5fdae54dbe96a3
     name: symfony-app
@@ -962,7 +1022,7 @@ entries:
     version: 0.1.2
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2023-03-18T17:23:29.381474589Z"
+    created: '2023-03-18T17:23:29.381474589Z'
     description: A Helm chart for Kubernetes
     digest: d00cb6db27047c64006e62293410a9f47e4bc32e3ec4dae2902c64a8c6f632cf
     name: symfony-app
@@ -972,7 +1032,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2023-03-18T11:40:02.681719548Z"
+    created: '2023-03-18T11:40:02.681719548Z'
     description: A Helm chart for Kubernetes
     digest: 47a8d6b16821f881c0943c572a6656eb0f6ad05b58066c23f9315d2e4f8d23ee
     name: symfony-app
@@ -980,4 +1040,4 @@ entries:
     urls:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.1.0/symfony-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T20:26:52.781818169Z"
+generated: '2026-12-03T20:30:51.122969+00:00'

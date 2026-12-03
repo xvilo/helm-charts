@@ -2,13 +2,15 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
-# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+# Number of pods. Jackett keeps its state in /config and only supports a single
+# writer, so this can only be 0 (scaled down) or 1.
 replicaCount: 1
 
 # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:
   repository: linuxserver/jackett
   pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
   tag: ""
 
 # This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
@@ -17,6 +19,41 @@ imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
 
+# Settings of the linuxserver.io image. Empty values are not set, so the image
+# defaults apply. Jackett's own settings (admin password, API key, FlareSolverr
+# URL, proxy, base path) are made in the web UI and saved in
+# /config/Jackett/ServerConfig.json.
+jackett:
+  # User and group ID Jackett runs as (PUID/PGID). The image starts as root,
+  # chowns /config to this user and then drops privileges. Image default: 911.
+  puid: ""
+  pgid: ""
+  # Time zone (TZ), e.g. "Europe/Amsterdam". Image default: Etc/UTC.
+  tz: ""
+  # Umask for files Jackett creates (UMASK), e.g. "002". Image default: 022.
+  umask: ""
+  # Let Jackett update itself inside the container (AUTO_UPDATE). Updates are
+  # lost when the pod restarts; prefer bumping the image tag instead.
+  autoUpdate: false
+  # Extra command line arguments for Jackett (RUN_OPTS), e.g. "--Tracing" or
+  # "--Logging". Don't pass --Port unless you also change containerPort.
+  runOpts: ""
+
+# Port Jackett listens on inside the container (9117 unless changed in
+# ServerConfig.json or with --Port).
+containerPort: 9117
+
+# Extra environment variables, e.g. JACKETT_KEY or DOCKER_MODS.
+env: []
+  # - name: JACKETT_KEY
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: jackett-key
+  #       key: key
+envFrom: []
+  # - secretRef:
+  #     name: jackett-env
+
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 podAnnotations: {}
@@ -24,21 +61,41 @@ podAnnotations: {}
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
 podLabels: {}
 
+# Persistent storage for /config (Jackett settings, indexer configs and credentials).
 persistence:
+  # When false, /config is an emptyDir and all settings are lost when the pod is replaced.
+  enabled: true
+  # Use an existing PersistentVolumeClaim instead of creating <fullname>-config.
+  existingClaim: ""
   size: 5Gi
   storageClass: ''
   accessMode: ReadWriteOnce
+  annotations: {}
 
+# The linuxserver.io image starts as root (s6-overlay) to set up the abc user
+# and chown /config, then runs Jackett as PUID/PGID. Forcing a non-root user or
+# a read-only root filesystem breaks that; see the README for the hardened setup.
 podSecurityContext: {}
-  # fsGroup: 2000
-
-securityContext: {}
-  # capabilities:
-  #   drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
   # runAsNonRoot: true
   # runAsUser: 1000
+  # runAsGroup: 1000
+  # fsGroup: 1000
+  # seccompProfile:
+  #   type: RuntimeDefault
+
+securityContext: {}
+  # allowPrivilegeEscalation: false
+  # readOnlyRootFilesystem: true
+  # capabilities:
+  #   drop:
+  #     - ALL
+
+# Mount an in-memory emptyDir at /run. Required when running with a read-only
+# root filesystem or as non-root, because s6-overlay writes to /run.
+runVolume:
+  enabled: false
+  # Size limit of the emptyDir, e.g. 64Mi.
+  sizeLimit: ""
 
 # This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
 service:
@@ -46,8 +103,13 @@ service:
   type: ClusterIP
   # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 9117
+  # Node port when type is NodePort or LoadBalancer. Leave empty to let Kubernetes pick one.
+  nodePort: ""
+  annotations: {}
 
 # This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+# To serve Jackett under a sub path (e.g. /jackett), also set "Base path
+# override" in the Jackett UI to the same path.
 ingress:
   enabled: false
   className: ""
@@ -65,42 +127,81 @@ ingress:
   #      - chart-example.local
 
 resources: {}
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
   # limits:
-  #   cpu: 100m
-  #   memory: 128Mi
+  #   memory: 512Mi
   # requests:
-  #   cpu: 100m
+  #   cpu: 50m
   #   memory: 128Mi
 
-# This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
-livenessProbe: {}
-#  httpGet:
-#    path: /
-#    port: http
-readinessProbe: {}
-#  httpGet:
-#    path: /
-#    port: http
+# Probes use Jackett's anonymous /health endpoint, which also works with a base path override.
+# More information: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+# Set a probe to null to disable it (an empty map is merged with these defaults).
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 10
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 
-# Additional volumes on the output Deployment definition.
+# Additional volumes on the output Deployment definition, e.g. a torrent blackhole.
 volumes: []
-# - name: foo
-#   secret:
-#     secretName: mysecret
-#     optional: false
+# - name: downloads
+#   persistentVolumeClaim:
+#     claimName: downloads
 
 # Additional volumeMounts on the output Deployment definition.
 volumeMounts: []
-# - name: foo
-#   mountPath: "/etc/foo"
-#   readOnly: true
+# - name: downloads
+#   mountPath: /downloads
 
 nodeSelector: {}
 
 tolerations: []
 
 affinity: {}
+
+# Optional NetworkPolicy. Jackett needs inbound traffic on its web port (from
+# Sonarr/Radarr/Prowlarr, the ingress controller, ...) and outbound traffic to
+# trackers on arbitrary ports, plus FlareSolverr or a proxy if you use one.
+networkPolicy:
+  enabled: false
+  # Sources allowed to reach the web port (NetworkPolicyPeer list). Empty allows any source.
+  ingressFrom: []
+    # - namespaceSelector:
+    #     matchLabels:
+    #       kubernetes.io/metadata.name: ingress-nginx
+    # - podSelector:
+    #     matchLabels:
+    #       app.kubernetes.io/name: sonarr
+  # Allow DNS to any destination on port 53 (UDP and TCP).
+  allowDNS: true
+  # Destinations allowed on any port (trackers). Defaults to anything outside the private ranges.
+  egressCIDRs:
+    - cidr: 0.0.0.0/0
+      except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+  # Extra egress rules, appended as-is (e.g. to reach FlareSolverr or a proxy in the cluster).
+  extraEgress: []
+    # - to:
+    #     - podSelector:
+    #         matchLabels:
+    #           app.kubernetes.io/name: flaresolverr
+    #   ports:
+    #     - port: 8191
+    #       protocol: TCP

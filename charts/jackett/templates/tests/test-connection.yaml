@@ -7,9 +7,10 @@ metadata:
   annotations:
     "helm.sh/hook": test
 spec:
+  automountServiceAccountToken: false
   containers:
     - name: wget
       image: busybox
       command: ['wget']
-      args: ['{{ include "jackett.fullname" . }}:{{ .Values.service.port }}']
+      args: ['-qO-', 'http://{{ include "jackett.fullname" . }}:{{ .Values.service.port }}/health']
   restartPolicy: Never

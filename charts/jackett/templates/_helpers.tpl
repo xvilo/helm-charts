@@ -49,3 +49,39 @@ Selector labels
 app.kubernetes.io/name: {{ include "jackett.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/*
+Name of the PersistentVolumeClaim holding /config
+*/}}
+{{- define "jackett.pvcName" -}}
+{{- default (printf "%s-config" (include "jackett.fullname" .)) .Values.persistence.existingClaim }}
+{{- end }}
+
+{{/*
+True (non-empty) when the pod is configured to run without root or with a read-only root filesystem.
+*/}}
+{{- define "jackett.restricted" -}}
+{{- $pod := .Values.podSecurityContext | default dict }}
+{{- $ctr := .Values.securityContext | default dict }}
+{{- if or $ctr.readOnlyRootFilesystem $pod.runAsNonRoot $ctr.runAsNonRoot $pod.runAsUser $ctr.runAsUser }}true{{ end }}
+{{- end }}
+
+{{/*
+Fail early on values that can't work.
+*/}}
+{{- define "jackett.validate" -}}
+{{- if gt (int .Values.replicaCount) 1 }}
+{{- fail "replicaCount can only be 0 or 1: Jackett keeps its state in /config and supports a single instance only" }}
+{{- end }}
+{{- if and .Values.persistence.existingClaim (not .Values.persistence.enabled) }}
+{{- fail "persistence.existingClaim is set but persistence.enabled is false" }}
+{{- end }}
+{{- if include "jackett.restricted" . }}
+{{- if .Values.jackett.autoUpdate }}
+{{- fail "jackett.autoUpdate does not work with a read-only root filesystem or a non-root user" }}
+{{- end }}
+{{- if not .Values.runVolume.enabled }}
+{{- fail "a read-only root filesystem or a non-root user needs a writable /run: set runVolume.enabled=true" }}
+{{- end }}
+{{- end }}
+{{- end }}

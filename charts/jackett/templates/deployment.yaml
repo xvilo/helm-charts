@@ -1,3 +1,4 @@
+{{- include "jackett.validate" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,6 +7,10 @@ metadata:
     {{- include "jackett.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  # Jackett keeps its state in /config, which only one pod may use at a time,
+  # so the old pod is stopped before the new one starts.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       {{- include "jackett.selectorLabels" . | nindent 6 }}
@@ -25,6 +30,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      automountServiceAccountToken: false
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -37,10 +43,46 @@ spec:
           {{- end }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- with .Values.jackett }}
+            {{- if .puid }}
+            - name: PUID
+              value: {{ .puid | quote }}
+            {{- end }}
+            {{- if .pgid }}
+            - name: PGID
+              value: {{ .pgid | quote }}
+            {{- end }}
+            {{- if .tz }}
+            - name: TZ
+              value: {{ .tz | quote }}
+            {{- end }}
+            {{- if .umask }}
+            - name: UMASK
+              value: {{ .umask | quote }}
+            {{- end }}
+            - name: AUTO_UPDATE
+              value: {{ .autoUpdate | toString | quote }}
+            {{- if .runOpts }}
+            - name: RUN_OPTS
+              value: {{ .runOpts | quote }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ .Values.containerPort }}
               protocol: TCP
+          {{- with .Values.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}
@@ -56,13 +98,29 @@ spec:
           volumeMounts:
             - name: jackett-config
               mountPath: /config
+            {{- if .Values.runVolume.enabled }}
+            - name: run
+              mountPath: /run
+            {{- end }}
             {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
       volumes:
         - name: jackett-config
+          {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ include "jackett.fullname" . }}-config
+            claimName: {{ include "jackett.pvcName" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- if .Values.runVolume.enabled }}
+        - name: run
+          emptyDir:
+            medium: Memory
+            {{- with .Values.runVolume.sizeLimit }}
+            sizeLimit: {{ . }}
+            {{- end }}
+        {{- end }}
         {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

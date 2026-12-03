@@ -1,4 +1,6 @@
-1. Get the application URL by running these commands:
+Jackett {{ .Chart.AppVersion }} is deployed as {{ include "jackett.fullname" . }}.
+
+1. Open the web UI:
 {{- if .Values.ingress.enabled }}
 {{- range $host := .Values.ingress.hosts }}
   {{- range .paths }}
@@ -15,8 +17,25 @@
   export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "jackett.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
   echo http://$SERVICE_IP:{{ .Values.service.port }}
 {{- else if contains "ClusterIP" .Values.service.type }}
-  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "jackett.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
-  export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
-  echo "Visit http://127.0.0.1:8080 to use your application"
-  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "jackett.fullname" . }} 9117:{{ .Values.service.port }}
+  Then visit http://127.0.0.1:9117
+{{- end }}
+
+2. Set an admin password in the UI ("Admin password" at the bottom of the
+   dashboard). Until you do, anyone who can reach the UI can change settings.
+
+3. Point Sonarr/Radarr/Lidarr/... at the Torznab feed URLs shown in the UI,
+   using the API key shown on the dashboard. From inside the
+   cluster the base URL is:
+     http://{{ include "jackett.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+{{- if not .Values.persistence.enabled }}
+
+WARNING: persistence.enabled is false. Settings, indexers and the API key are
+lost whenever the pod is replaced.
+{{- end }}
+{{- if .Values.jackett.autoUpdate }}
+
+NOTE: jackett.autoUpdate is enabled. Updates installed by Jackett live in the
+container and are lost when the pod restarts; the image tag decides the version
+you get after a restart.
 {{- end }}

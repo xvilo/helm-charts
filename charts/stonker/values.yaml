@@ -1,4 +1,5 @@
-# -- Container images. Point these at your registry and tags.
+# -- Container images. The backend and frontend are released separately, so
+# their versions differ.
 image:
   backend:
     repository: ghcr.io/xvilo/stonker-backend
@@ -6,55 +7,90 @@ image:
     pullPolicy: IfNotPresent
   frontend:
     repository: ghcr.io/xvilo/stonker-frontend
-    tag: "" # defaults to .Chart.appVersion
+    tag: "0.4.0"     # the frontend release that matches backend .Chart.appVersion
     pullPolicy: IfNotPresent
 imagePullSecrets: []
 
+# Override the chart name used in resource names and labels.
+nameOverride: ""
+# Override the full resource name prefix (default: <release>-<chart name>).
+# WARNING: on an existing release this renames the Secret that holds APP_SECRET,
+# so a new APP_SECRET is generated unless you set app.secret or existingSecret.
+fullnameOverride: ""
+
+# Symfony API (FrankenPHP). Stateless, so it can run several replicas.
 backend:
   replicas: 1
   resources:
     requests: { cpu: 100m, memory: 192Mi }
     limits: { memory: 512Mi }
 
-# Single Messenger worker that runs the schedule (daily price fetch + IBKR Flex
-# pull). Keep at 1 replica — the scheduler state is per-process.
+# Single Messenger worker that runs the schedule (weekday price fetch, daily
+# IBKR Flex pull, broker-sync retries every 30 minutes). Always 1 replica with
+# the Recreate strategy: the scheduler state is per-process.
 worker:
   enabled: true
+  # The worker exits after this many seconds and Kubernetes restarts it, so a
+  # fresh process picks up new config. Passed as --time-limit.
+  timeLimit: 3600
+  # Extra arguments for `messenger:consume`, e.g. ["--memory-limit=200M"].
+  extraArgs: []
   resources:
     requests: { cpu: 50m, memory: 128Mi }
     limits: { memory: 256Mi }
 
+# React SPA served by nginx.
 frontend:
   replicas: 1
   resources:
     requests: { cpu: 25m, memory: 32Mi }
     limits: { memory: 64Mi }
 
+# Doctrine migrations Job, run as a post-install/post-upgrade hook.
+migrate:
+  resources: {}
+
 app:
+  # APP_ENV. Leave at prod; the image only ships production dependencies.
   env: prod
+  # APP_DEBUG. Shows stack traces in API responses; never enable on a public instance.
+  debug: false
   # APP_SECRET — leave empty to auto-generate and persist across upgrades.
   # IMPORTANT: this key also encrypts stored broker credentials, so keep it stable.
+  # With GitOps tools that render with `helm template` (Argo CD, Flux) the chart
+  # cannot read back the generated value: set it here or in existingSecret.
   secret: ""
   # Proxy CIDRs to trust for X-Forwarded-* (typical cluster pod ranges).
   trustedProxies: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
-  # Empty = same-origin only (SPA and API share the ingress host). Set a regex to allow others.
+  # CORS_ALLOW_ORIGIN regex. Empty = only https?://<ingress.host> (the SPA and
+  # API share the ingress host).
   corsAllowOrigin: ""
+  # DEFAULT_URI, used to build absolute URLs outside HTTP requests.
+  # Empty = https://<ingress.host>.
+  defaultUri: ""
 
-# JWT signing keys (RS256). Generate once:
-#   php bin/console lexik:jwt:generate-keypair
-# then pass with: --set-file jwt.privateKey=config/jwt/private.pem \
-#                  --set-file jwt.publicKey=config/jwt/public.pem
+# Name of an existing Secret whose keys are loaded as environment variables
+# into the backend, worker and migration pods. Use it to keep credentials out
+# of values, e.g. APP_SECRET, JWT_PASSPHRASE, DATABASE_PASSWORD, EODHD_API_KEY,
+# TWELVEDATA_API_KEY, OPENFIGI_API_KEY, YAHOO_COOKIE. Its keys take precedence
+# over the chart's own Secret.
+existingSecret: ""
+
+# JWT signing keys (RS256). Generate once (see README), then pass with:
+#   --set-file jwt.privateKey=private.pem --set-file jwt.publicKey=public.pem
 # Or reference a pre-created secret containing private.pem / public.pem.
 jwt:
   existingSecret: ""
   privateKey: ""
   publicKey: ""
+  # JWT_PASSPHRASE for an encrypted private key. Empty for an unencrypted key.
   passphrase: ""
 
 # Market-data credentials. Each value may be EITHER:
-#   - a plain string (used directly as the env value), e.g.
+#   - a plain string, e.g.
 #       eodhdApiKey: "6a37...20"
-#   - a Kubernetes-native object (rendered verbatim), e.g. to read from a Secret:
+#     API keys and the Yahoo cookie are stored in the chart's Secret.
+#   - a Kubernetes-native object (rendered verbatim as the env var source), e.g.
 #       eodhdApiKey:
 #         valueFrom:
 #           secretKeyRef:
@@ -62,16 +98,17 @@ jwt:
 #             key: eodhd
 # Leave empty to omit the var entirely (the image's .env default applies).
 marketData:
-  eodhdApiKey: ""        # primary price provider (EODHD_API_KEY)
-  twelveDataApiKey: ""   # fallback provider (TWELVEDATA_API_KEY)
-  openFigiApiKey: ""     # ISIN->ticker resolution (OPENFIGI_API_KEY)
+  eodhdApiKey: ""        # primary price provider, free tier 20 calls/day (EODHD_API_KEY)
+  twelveDataApiKey: ""   # fallback price provider (TWELVEDATA_API_KEY)
+  openFigiApiKey: ""     # ISIN->ticker resolution; works without a key at a lower rate limit (OPENFIGI_API_KEY)
   yahooUserAgent: ""     # YAHOO_USER_AGENT (defaults to a browser UA in .env)
-  yahooCookie: ""        # YAHOO_COOKIE (A1/A3 session cookie)
+  yahooCookie: ""        # YAHOO_COOKIE (A1/A3/A1S session cookie); empty = fetched automatically
 
 # External Postgres connection (no DB is bundled — use an operator like Zalando).
 # Each value may be a plain string OR a Kubernetes-native object rendered as the
 # env var's source — so user/password can come straight from the operator's
 # Secret. Injected as DATABASE_HOST/PORT/NAME/USER/PASSWORD/SERVER_VERSION.
+# A plain-string password is stored in the chart's Secret.
 #
 # Example with the Zalando postgres-operator (it creates a Secret with `username`
 # and `password` keys, e.g. <role>.<cluster>.credentials.postgresql.acid.zalan.do):
@@ -93,8 +130,32 @@ database:
   port: 5432
   name: ""              # required (database name)
   user: ""              # required — string or secretKeyRef object
-  password: ""          # required — string or secretKeyRef object
+  password: ""          # required — string or secretKeyRef object (or DATABASE_PASSWORD in existingSecret)
   serverVersion: "16"
+
+# Extra environment variables for the backend, worker and migration containers.
+env: []
+  # - name: HTTPS_PROXY
+  #   value: "http://proxy.example:3128"
+# Extra envFrom sources for the backend, worker and migration containers.
+envFrom: []
+
+# Annotations added to every pod.
+podAnnotations: {}
+
+# Pod security context for every pod. Both images run as root (FrankenPHP and
+# nginx), so non-root/read-only settings are not on by default; see the README.
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+# Container security context for every container.
+securityContext:
+  allowPrivilegeEscalation: false
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
 
 ingress:
   enabled: true
@@ -103,4 +164,28 @@ ingress:
   annotations: {}
   tls:
     enabled: false
-    secretName: ""      # e.g. stonker-tls (managed by cert-manager)
+    secretName: ""      # default <fullname>-tls (e.g. created by cert-manager)
+
+# Restrict pod traffic. The backend/worker/migration pods need DNS, Postgres
+# and outbound HTTPS (market data, IBKR Flex); the frontend needs nothing outbound.
+networkPolicy:
+  enabled: false
+  # Who may reach the backend (8080) and frontend (80). Empty = anyone.
+  # Example for ingress-nginx:
+  #   - namespaceSelector:
+  #       matchLabels:
+  #         kubernetes.io/metadata.name: ingress-nginx
+  ingressFrom: []
+  # Allow DNS to any destination on port 53 (UDP and TCP).
+  allowDNS: true
+  # Where Postgres lives (port database.port). Empty = any destination.
+  databaseTo: []
+  # Destinations allowed on port 443. Defaults to anything outside the cluster's private ranges.
+  egressCIDRs:
+    - cidr: 0.0.0.0/0
+      except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+  # Extra egress rules for the backend/worker/migration pods, appended as-is.
+  extraEgress: []

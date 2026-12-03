@@ -11,8 +11,7 @@ spec:
       port: 80
       targetPort: http
   selector:
-    app.kubernetes.io/name: {{ include "stonker.name" . }}
-    app.kubernetes.io/instance: {{ .Release.Name }}
+    {{- include "stonker.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: backend
 ---
 apiVersion: apps/v1
@@ -26,8 +25,7 @@ spec:
   replicas: {{ .Values.backend.replicas }}
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "stonker.name" . }}
-      app.kubernetes.io/instance: {{ .Release.Name }}
+      {{- include "stonker.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: backend
   template:
     metadata:
@@ -35,30 +33,32 @@ spec:
         {{- include "stonker.labels" . | nindent 8 }}
         app.kubernetes.io/component: backend
       annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
-        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- include "stonker.checksumAnnotations" . | nindent 8 }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
     spec:
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets: {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "stonker.podSpecCommon" . | nindent 6 }}
       initContainers:
         {{- include "stonker.waitForDb" . | nindent 8 }}
       containers:
         - name: backend
           image: {{ include "stonker.backendImage" . }}
           imagePullPolicy: {{ .Values.image.backend.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               containerPort: 8080
           env:
-            {{- include "stonker.databaseEnv" . | nindent 12 }}
-            {{- with (include "stonker.marketDataEnv" . | trim) }}
-            {{- . | nindent 12 }}
-            {{- end }}
+            {{- include "stonker.backendEnv" . | trim | nindent 12 }}
           envFrom:
             {{- include "stonker.envFrom" . | nindent 12 }}
           volumeMounts:
             {{- include "stonker.jwtVolumeMount" . | nindent 12 }}
+          # /api is the public API Platform entrypoint; it needs no login.
           readinessProbe:
             httpGet: { path: /api, port: http }
             initialDelaySeconds: 5

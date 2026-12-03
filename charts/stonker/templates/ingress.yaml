@@ -17,7 +17,7 @@ spec:
   tls:
     - hosts:
         - {{ .Values.ingress.host | quote }}
-      secretName: {{ .Values.ingress.tls.secretName | quote }}
+      secretName: {{ .Values.ingress.tls.secretName | default (printf "%s-tls" (include "stonker.fullname" .)) | quote }}
   {{- end }}
   rules:
     - host: {{ .Values.ingress.host | quote }}

@@ -1,3 +1,4 @@
+{{- include "stonker.validate" . -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -6,8 +7,8 @@ metadata:
     {{- include "stonker.labels" . | nindent 4 }}
 data:
   APP_ENV: {{ .Values.app.env | quote }}
-  APP_DEBUG: "0"
+  APP_DEBUG: {{ ternary "1" "0" (.Values.app.debug | default false) | quote }}
   TRUSTED_PROXIES: {{ .Values.app.trustedProxies | quote }}
-  CORS_ALLOW_ORIGIN: {{ .Values.app.corsAllowOrigin | default (printf "^https?://%s$" .Values.ingress.host) | quote }}
-  DEFAULT_URI: {{ printf "https://%s" .Values.ingress.host | quote }}
+  CORS_ALLOW_ORIGIN: {{ .Values.app.corsAllowOrigin | default (printf "^https?://%s$" (regexQuoteMeta .Values.ingress.host)) | quote }}
+  DEFAULT_URI: {{ include "stonker.defaultUri" . | quote }}
   MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"

@@ -2,8 +2,9 @@ apiVersion: v2
 name: airtrail
 description: A modern, open-source personal flight tracking system.
 type: application
-version: 0.3.0
-appVersion: "3.11.1"
+version: 0.4.0
+appVersion: "3.14.0"
+icon: https://raw.githubusercontent.com/johanohly/AirTrail/main/static/icon-512.png
 home: https://airtrail.johan.ohly.dk
 sources:
   - https://github.com/johanohly/AirTrail
@@ -12,3 +13,26 @@ keywords:
   - flights
   - travel
   - self-hosted
+annotations:
+  # Supported kind: added, changed, deprecated, removed, fixed and security
+  artifacthub.io/changes: |
+    - kind: changed
+      description: "Updated AirTrail to 3.14.0 (roles and permissions, REST API and MCP server, configurable basemaps, calendar feed)."
+    - kind: security
+      description: "Inline database password, database URL, OAuth client secret and API keys are stored in a Secret instead of plain env; existingSecret can point to your own."
+    - kind: security
+      description: "Pod runs as UID 1000 with a read-only root filesystem, no capabilities, RuntimeDefault seccomp and no service account token."
+    - kind: added
+      description: "Settings for integrations (AeroDataBox, OpenAIP, aircraft photos), basemaps, addressHeader, xffDepth, bodySizeLimit and oauth.allowInsecureHttp."
+    - kind: added
+      description: "database.url, env, envFrom, extraVolumes, extraVolumeMounts, podLabels, configurable probes and strategy, ServiceAccount."
+    - kind: added
+      description: "Optional NetworkPolicy (networkPolicy.enabled)."
+    - kind: changed
+      description: "origin defaults to the ingress host; Recreate deployment strategy."
+    - kind: fixed
+      description: "Probes use the /api/ping health endpoint, with a startup probe that allows time for migrations."
+    - kind: fixed
+      description: "image.tag with a leading v no longer renders as vv; empty ingress.tls.secretName is omitted."
+    - kind: fixed
+      description: "Pod restarts when the Secret contents change."

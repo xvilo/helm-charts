@@ -1,20 +1,42 @@
-AirTrail has been deployed.
+AirTrail {{ .Chart.AppVersion }} is deployed as {{ include "airtrail.fullname" . }}.
+{{- if not (include "airtrail.hasDatabase" .) }}
 
+WARNING: no database is configured. AirTrail cannot start without PostgreSQL.
+Set database.host (and database.password), database.url, or existingSecret
+with a DB_URL key.
+{{- end }}
+{{- if and (not .Values.oauth.clientSecret) .Values.existingSecret .Values.oauth.enabled }}
+
+OAuth is enabled without oauth.clientSecret: OAUTH_CLIENT_SECRET is read from
+the Secret {{ .Values.existingSecret }}. Make sure it has that key.
+{{- end }}
+{{- if gt (int .Values.replicas) 1 }}
+
+WARNING: replicas is {{ .Values.replicas }}. AirTrail keeps settings and rate limits in
+memory per process and runs migrations on start; upstream supports one instance.
+{{- end }}
+
+URL (ORIGIN):
+  {{ include "airtrail.origin" . }}
 {{- if .Values.ingress.enabled }}
 
-URL:
-  http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}
-
-Make sure `origin` in values matches this URL, otherwise form submissions
-(login, registration) will be rejected.
+Users must open AirTrail at exactly this URL, otherwise sign-in is rejected.
+{{- if and (not .Values.origin) (not .Values.ingress.tls.enabled) }}
+ORIGIN was derived from ingress.host over plain http. If TLS is terminated
+elsewhere, set origin to the https URL.
+{{- end }}
 {{- else }}
 
 No ingress is enabled. Reach the app by port-forwarding:
   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "airtrail.fullname" . }} 3000:{{ .Values.service.port }}
-  open http://localhost:3000
+{{- end }}
+{{- if and .Values.ingress.enabled (not .Values.addressHeader) }}
+
+Tip: behind the ingress every client shares one login rate limit. Set
+addressHeader=X-Forwarded-For so limits apply per client.
 {{- end }}
 
-DB_URL is assembled from the database.* components at runtime. Values given as a
-`valueFrom` object (e.g. database.password) are pulled from the referenced Secret.
+The first account you register becomes the owner.
 
-The first account you register becomes the admin.
+Follow the logs with:
+  kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "airtrail.fullname" . }} -f

@@ -1,55 +1,192 @@
 # -- AirTrail application image.
 image:
   repository: johly/airtrail
-  tag: ""              # defaults to .Chart.appVersion
+  # Defaults to .Chart.appVersion. Upstream tags carry a "v" prefix, which the
+  # chart adds when it is missing (3.14.0 and v3.14.0 both work).
+  tag: ""
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 
 nameOverride: ""
 fullnameOverride: ""
 
+# AirTrail keeps its settings and rate limits in memory per process and runs
+# database migrations on start, so upstream supports a single instance only.
+# Use 0 to scale down; values above 1 are not supported.
 replicas: 1
 
-# ORIGIN — the public URL AirTrail is served from. Required for the app to work
-# behind a proxy/ingress. Pass a comma-separated list to allow multiple origins.
-origin: https://airtrail.example.com
+# Recreate stops the old pod before the new one starts, so two versions never
+# run migrations side by side and a ReadWriteOnce uploads volume can move
+# between nodes.
+strategy:
+  type: Recreate
 
-# OAuth (OIDC) authentication — https://airtrail.johan.ohly.dk/docs/features/oauth
+# ORIGIN: the exact URL users open AirTrail at (scheme + host, no trailing
+# slash). Sign-in fails when it does not match the browser's address bar.
+# Leave empty to derive it from ingress.host (https when ingress.tls.enabled).
+# A comma-separated list allows multiple origins.
+origin: ""
+
+# ADDRESS_HEADER: header that carries the client address behind a reverse
+# proxy, usually X-Forwarded-For. Login and OAuth rate limits are keyed on it;
+# when unset, every client behind the ingress controller shares one limit.
+# Only set it when all traffic goes through a proxy that sets the header.
+addressHeader: ""
+# XFF_DEPTH: number of proxies in front of AirTrail, counted from the right of
+# X-Forwarded-For. App default: 1.
+xffDepth: ""
+# BODY_SIZE_LIMIT: largest request body accepted. Flight forms with detailed
+# tracks can be large. App default: 20M.
+bodySizeLimit: ""
+
+# Name of an existing Secret holding any of these keys: DB_URL, DB_PASSWORD,
+# OAUTH_CLIENT_SECRET, INTEGRATIONS_AERO_DATA_BOX_KEY, INTEGRATIONS_OPEN_AIP_KEY,
+# MAP_CARTO_API_KEY, MAP_PROTOMAPS_API_KEY. Each key is used for the matching
+# setting that is left empty below. DB_URL is used when neither database.url
+# nor database.host is set.
+existingSecret: ""
+
+# PostgreSQL connection. No database is bundled; manage it externally.
+# AirTrail reads a single DB_URL. Set database.url, OR set the components below
+# and the chart assembles DB_URL at runtime (Kubernetes $(VAR) interpolation).
 #
-# When enabled, non-empty values below are passed to the app as OAUTH_* env
-# vars; empty strings are skipped and AirTrail's own defaults apply. Booleans
-# are always passed.
+# Inline strings for url and password are stored in a Secret created by the
+# chart. Any value may instead be a map, rendered verbatim as the env var's
+# source, e.g. to read it from a Secret you manage:
+#   password:
+#     valueFrom:
+#       secretKeyRef:
+#         name: airtrail-db
+#         key: password
+database:
+  url: ""                   # full postgres:// URL; when set, the fields below are ignored
+  host: ""                  # required unless url or existingSecret DB_URL is used
+  port: 5432
+  name: airtrail
+  username: airtrail
+  password: ""              # use A-Za-z0-9 only, it is put into a URL unescaped
+
+# Optional init container that blocks app start until the database is reachable.
+waitForDb:
+  enabled: true
+  image: postgres:16-alpine
+  pullPolicy: IfNotPresent
+  resources: {}
+
+# OAuth (OIDC) sign-in: https://airtrail.johan.ohly.dk/docs/features/oauth
 #
-# Each value is EITHER:
-#   - a plain string -> used directly as the env value, e.g.
-#       issuerURL: https://idp.example.com
-#   - a map          -> rendered verbatim as the env var's source, e.g. to read
-#                       the client secret from a Secret you manage:
-#       clientSecret:
-#         valueFrom:
-#           secretKeyRef:
-#             name: airtrail-oauth
-#             key: client-secret
+# When enabled, non-empty values are passed to the app as OAUTH_* env vars and
+# lock the matching fields in the app's settings; empty strings are skipped and
+# AirTrail's defaults apply. Booleans are always passed.
+# Values may be a plain string or a map rendered verbatim as the env var's
+# source (see database above). An inline clientSecret is stored in the chart's
+# Secret.
 oauth:
   enabled: false
   issuerURL: ""                  # required when enabled, e.g. https://idp.example.com
   clientID: ""                   # required when enabled
-  clientSecret: ""               # required when enabled — string or secretKeyRef object
+  clientSecret: ""               # required when enabled (or OAUTH_CLIENT_SECRET in existingSecret)
   tokenEndpointAuthMethod: ""    # client_secret_post (default) or client_secret_basic
-  scope: ""                      # space-separated, default: "openid profile"
+  scope: ""                      # space-separated, default "openid profile"; add "email" to
+                                 # auto-register users from providers that send no username
   prompt: ""                     # optional OIDC prompt: login, consent, select_account
   autoRegister: true
   autoLogin: false
   hidePasswordForm: false
-  buttonText: ""
+  buttonText: ""                 # default "Log in with SSO"
+  allowInsecureHttp: false       # allow an identity provider served over plain HTTP
+
+# Integrations: https://airtrail.johan.ohly.dk/docs/administration/environment-variables#integrations
+# Empty values are not passed, so the setting stays editable in the app.
+# Setting a value locks the field in the app. API keys are stored in the
+# chart's Secret (or may be a valueFrom map).
+integrations:
+  aeroDataBox:
+    key: ""                      # AeroDataBox API key for flight lookups
+    endpoint: ""                 # rapidapi (default) or direct
+  openAIP:
+    key: ""                      # OpenAIP API key for the map overlay
+  aircraftPhotos:
+    enabled: ""                  # true/false: aircraft photos from Planespotters.net
+
+# Basemap: https://airtrail.johan.ohly.dk/docs/administration/basemaps
+# Empty values are not passed, so the setting stays editable in the app.
+map:
+  provider: ""                   # openfreemap (default), carto or protomaps
+  carto:
+    apiKey: ""
+  protomaps:
+    sourceKind: ""               # hosted (default), pmtiles, tilejson or zxy
+    apiKey: ""
+    sourceUrl: ""
+    maxZoom: ""                  # default 15
+    assetsBaseUrl: ""            # default https://protomaps.github.io/basemaps-assets
+    language: ""                 # default en
+  lightStyleUrl: ""              # raw MapLibre style URL, bypasses the managed style
+  darkStyleUrl: ""
+
+# Extra environment variables, e.g. NODE_USE_ENV_PROXY / HTTPS_PROXY / NO_PROXY
+# for an outbound proxy, or NODE_EXTRA_CA_CERTS.
+env: []
+  # - name: NODE_USE_ENV_PROXY
+  #   value: "1"
+  # - name: HTTPS_PROXY
+  #   value: http://proxy.example.com:8080
+envFrom: []
+
+# Extra volumes and mounts, e.g. a CA bundle for NODE_EXTRA_CA_CERTS.
+extraVolumes: []
+extraVolumeMounts: []
+
+serviceAccount:
+  # Create a ServiceAccount for the pod. Its token is never mounted.
+  create: true
+  annotations: {}
+  # Name to use. Defaults to the fullname when create is true, "default" otherwise.
+  name: ""
 
 resources:
   requests: { cpu: 100m, memory: 256Mi }
   limits: { memory: 512Mi }
 
 podAnnotations: {}
-podSecurityContext: {}
-securityContext: {}
+podLabels: {}
+
+# The image starts as root, hands the uploads directory to PUID:PGID (1000) and
+# drops privileges. Started as a non-root user, it skips that step and runs as
+# that user, which is what these defaults do. fsGroup makes the uploads volume
+# writable for that user. To use the image's own root start instead (e.g. to
+# run as other PUID/PGID via env), set podSecurityContext and securityContext
+# to null.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Probes use AirTrail's /api/ping health endpoint. The startup probe allows
+# time for database migrations on the first start after an upgrade.
+startupProbe:
+  httpGet: { path: /api/ping, port: http }
+  periodSeconds: 5
+  failureThreshold: 60
+readinessProbe:
+  httpGet: { path: /api/ping, port: http }
+  periodSeconds: 10
+livenessProbe:
+  httpGet: { path: /api/ping, port: http }
+  periodSeconds: 20
+  failureThreshold: 3
+
 nodeSelector: {}
 tolerations: []
 affinity: {}
@@ -67,34 +204,6 @@ persistence:
   accessMode: ReadWriteOnce
   existingClaim: ""     # use a pre-created PVC instead of provisioning one
 
-# PostgreSQL connection. No database is bundled — manage it externally.
-# AirTrail consumes a single DB_URL, which the chart assembles at runtime from the
-# components below (via Kubernetes env interpolation), so each part can be sourced
-# independently — e.g. the password from a Secret you manage.
-#
-# Each value is EITHER:
-#   - a plain string -> used directly as the env value, e.g.
-#       host: db.example.com
-#   - a map          -> rendered verbatim as the env var's source, e.g. to read
-#                       from a Secret you manage:
-#       password:
-#         valueFrom:
-#           secretKeyRef:
-#             name: airtrail-db
-#             key: password
-database:
-  host: ""                  # required
-  port: 5432
-  name: airtrail
-  username: airtrail
-  password: ""              # required — string or secretKeyRef object
-
-# Optional init container that blocks app start until the database is reachable.
-waitForDb:
-  enabled: true
-  image: postgres:16-alpine
-  pullPolicy: IfNotPresent
-
 ingress:
   enabled: true
   className: nginx
@@ -102,4 +211,28 @@ ingress:
   annotations: {}
   tls:
     enabled: false
-    secretName: ""      # e.g. airtrail-tls (managed by cert-manager)
+    secretName: ""      # e.g. airtrail-tls (managed by cert-manager); empty uses the controller's default certificate
+
+# Restrict the pod's traffic. Disabled by default.
+networkPolicy:
+  enabled: false
+  # Peers allowed to reach the app on its HTTP port. Empty allows any source.
+  ingressFrom: []
+    # - namespaceSelector:
+    #     matchLabels:
+    #       kubernetes.io/metadata.name: ingress-nginx
+  # Allow DNS to any destination on port 53 (UDP and TCP).
+  allowDNS: true
+  # Egress to PostgreSQL on database.port. Empty "to" allows any destination.
+  database:
+    to: []
+  # Destinations allowed on port 443 (OAuth provider, AeroDataBox, basemaps,
+  # Planespotters). Defaults to anything outside the private ranges.
+  egressCIDRs:
+    - cidr: 0.0.0.0/0
+      except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+  # Extra egress rules, appended as-is (e.g. an in-cluster identity provider).
+  extraEgress: []

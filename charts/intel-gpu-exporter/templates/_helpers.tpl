@@ -61,3 +61,28 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Container image reference, pinned by digest when image.digest is set.
+*/}}
+{{- define "intel-gpu-exporter.image" -}}
+{{- $ref := printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion | toString) }}
+{{- with .Values.image.digest }}
+{{- if not (hasPrefix "sha256:" .) }}
+{{- fail (printf "image.digest must start with \"sha256:\", got %q" .) }}
+{{- end }}
+{{- $ref = printf "%s@%s" $ref . }}
+{{- end }}
+{{- $ref }}
+{{- end }}
+
+{{/*
+REFRESH_PERIOD_MS, validated. The exporter crashes on anything that is not an integer.
+*/}}
+{{- define "intel-gpu-exporter.refreshPeriodMs" -}}
+{{- $p := .Values.refreshPeriodMs | int64 }}
+{{- if lt $p 1 }}
+{{- fail (printf "refreshPeriodMs must be a positive number of milliseconds, got %v" .Values.refreshPeriodMs) }}
+{{- end }}
+{{- $p }}
+{{- end }}

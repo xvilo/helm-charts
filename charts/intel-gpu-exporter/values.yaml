@@ -2,67 +2,97 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
-# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:
   repository: andrewgolikov55/intel-gpu-exporter
-  # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
+  # Upstream publishes no versioned tags, only "latest".
   tag: ""
+  # Pins the image to an exact build. This is the digest of "latest" as
+  # published on Docker Hub (built 2023-10-23, linux/amd64 only).
+  # Set to "" to pull by tag only, e.g. when you point repository/tag at your
+  # own build; otherwise the digest wins over the tag.
+  digest: "sha256:fcc001b61c0ead0f890a310e5e836147b65bb2efded69c2072d1b8eb82645e2f"
 
-# This is for the secretes for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
-# This is to override the chart name.
 nameOverride: ""
 fullnameOverride: ""
 
-# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+# How often intel_gpu_top samples the GPU, in milliseconds. Set as
+# REFRESH_PERIOD_MS. Keep it at or below your Prometheus scrape interval.
+refreshPeriodMs: 5000
+
+# Extra environment variables for the exporter container.
+env: []
+  # - name: TZ
+  #   value: Europe/Amsterdam
+envFrom: []
+
 serviceAccount:
   # Specifies whether a service account should be created
   create: true
-  # Automatically mount a ServiceAccount's API credentials?
-  automount: true
+  # Mount the ServiceAccount token into the pod. The exporter never talks to
+  # the Kubernetes API, so this is off.
+  automount: false
   # Annotations to add to the service account
   annotations: {}
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
 
-# This is for setting Kubernetes Annotations to a Pod.
-# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 podAnnotations: {}
-# This is for setting Kubernetes Labels to a Pod.
-# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
 podLabels: {}
 
-podSecurityContext: {}
-  # fsGroup: 2000
+# Priority class for the DaemonSet pods.
+priorityClassName: ""
 
+podSecurityContext: {}
+
+# intel_gpu_top reads the i915 perf PMU, which needs CAP_SYS_ADMIN or
+# CAP_PERFMON (or a relaxed kernel.perf_event_paranoid on the host), and the
+# upstream image runs as root. Upstream documents privileged mode as required;
+# see "Security" in the chart README before tightening this.
 securityContext:
   privileged: true
+  # Only takes effect when privileged is false (privileged grants every capability).
   capabilities:
     add:
       - SYS_ADMIN
+  # The exporter writes nothing to disk.
+  readOnlyRootFilesystem: true
 
-# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
 service:
-  # This sets the service type more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
   type: ClusterIP
-  # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
+  # Service port. The exporter itself always listens on 9100.
   port: 9100
+  annotations: {}
+
+livenessProbe:
+  httpGet:
+    path: /metrics
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /metrics
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 
 resources: {}
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
   # limits:
-  #   cpu: 100m
-  #   memory: 128Mi
+  #   memory: 64Mi
   # requests:
-  #   cpu: 100m
-  #   memory: 128Mi
+  #   cpu: 10m
+  #   memory: 32Mi
 
+# Only schedule on nodes with an Intel GPU. This label is set by Node Feature
+# Discovery with the Intel device plugin rules installed.
 nodeSelector:
   intel.feature.node.kubernetes.io/gpu: "true"
 
@@ -77,6 +107,33 @@ updateStrategy:
 
 devices:
   dri:
+    # Mount the host's /dev/dri into the container.
     enabled: true
     hostPath: /dev/dri
     mountPath: /dev/dri
+
+# prometheus-operator ServiceMonitor. Requires the monitoring.coreos.com CRDs.
+serviceMonitor:
+  enabled: false
+  # Namespace for the ServiceMonitor. Defaults to the release namespace.
+  namespace: ""
+  # Extra labels, e.g. the release label your Prometheus selects on.
+  labels: {}
+  annotations: {}
+  interval: 30s
+  scrapeTimeout: 10s
+  # Add a "node" label with the name of the node the pod runs on.
+  attachNodeName: true
+  relabelings: []
+  metricRelabelings: []
+
+networkPolicy:
+  # Create a NetworkPolicy that allows ingress only to the metrics port and
+  # blocks all egress (the exporter makes no outbound connections).
+  enabled: false
+  # Peers allowed to scrape the metrics port, as NetworkPolicy "from" entries.
+  # Empty allows any source.
+  ingressFrom: []
+    # - namespaceSelector:
+    #     matchLabels:
+    #       kubernetes.io/metadata.name: monitoring

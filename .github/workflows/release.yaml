@@ -6,6 +6,15 @@ on:
       - main
 
 permissions: {}
+
+# Each run rebuilds index.yaml from gh-pages and pushes it. Runs started by
+# merges close together read the same stale index and overwrite each other's
+# entries, so run one at a time. A queued run that gets superseded is fine:
+# chart-releaser releases every chart changed since the last release tag.
+concurrency:
+  group: release-helm-charts
+  cancel-in-progress: false
+
 jobs:
   release:
     permissions:

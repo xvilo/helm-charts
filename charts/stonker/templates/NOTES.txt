@@ -1,0 +1,34 @@
+Stonker {{ .Chart.AppVersion }} (backend {{ .Values.image.backend.tag | default .Chart.AppVersion }}, frontend {{ .Values.image.frontend.tag | default .Chart.AppVersion }}) is deployed as {{ include "stonker.fullname" . }}.
+{{- if .Values.ingress.enabled }}
+
+Open {{ include "stonker.defaultUri" . }} and register the first user.
+{{- else }}
+
+Ingress is disabled. Route /api to service {{ include "stonker.fullname" . }}-backend
+and everything else to {{ include "stonker.fullname" . }}-frontend on the same host.
+{{- end }}
+
+NOTE: registration (/api/register) is open to anyone who can reach the API.
+Restrict access at the ingress if the instance is public.
+
+Database migrations run in the {{ include "stonker.fullname" . }}-migrate Job after every install/upgrade:
+  kubectl logs -n {{ .Release.Namespace }} job/{{ include "stonker.fullname" . }}-migrate
+{{- if not .Values.worker.enabled }}
+
+WARNING: worker.enabled is false, so prices and broker statements are never
+fetched automatically.
+{{- else }}
+
+Scheduled jobs (price fetch, broker sync) run in the worker:
+  kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "stonker.fullname" . }}-worker -f
+{{- end }}
+{{- if not (or .Values.marketData.eodhdApiKey .Values.existingSecret) }}
+
+No marketData.eodhdApiKey is set: prices come from Yahoo Finance (unofficial,
+rate limited) and Twelve Data if configured.
+{{- end }}
+{{- if and (not .Values.app.secret) (not .Values.existingSecret) }}
+
+APP_SECRET is generated and kept in Secret {{ include "stonker.fullname" . }}. It encrypts stored
+broker credentials: back it up, and never delete that Secret.
+{{- end }}

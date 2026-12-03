@@ -11,8 +11,7 @@ spec:
       port: 80
       targetPort: http
   selector:
-    app.kubernetes.io/name: {{ include "stonker.name" . }}
-    app.kubernetes.io/instance: {{ .Release.Name }}
+    {{- include "stonker.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: frontend
 ---
 apiVersion: apps/v1
@@ -26,22 +25,27 @@ spec:
   replicas: {{ .Values.frontend.replicas }}
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "stonker.name" . }}
-      app.kubernetes.io/instance: {{ .Release.Name }}
+      {{- include "stonker.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: frontend
   template:
     metadata:
       labels:
         {{- include "stonker.labels" . | nindent 8 }}
         app.kubernetes.io/component: frontend
-    spec:
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
+    spec:
+      {{- include "stonker.podSpecCommon" . | nindent 6 }}
       containers:
         - name: frontend
           image: {{ include "stonker.frontendImage" . }}
           imagePullPolicy: {{ .Values.image.frontend.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               containerPort: 80
@@ -49,5 +53,9 @@ spec:
             httpGet: { path: /, port: http }
             initialDelaySeconds: 3
             periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 20
           resources:
             {{- toYaml .Values.frontend.resources | nindent 12 }}

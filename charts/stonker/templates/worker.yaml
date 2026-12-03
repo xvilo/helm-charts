@@ -7,14 +7,14 @@ metadata:
     {{- include "stonker.labels" . | nindent 4 }}
     app.kubernetes.io/component: worker
 spec:
-  # Single replica: the scheduler keeps its state per-process.
+  # Single replica: the scheduler keeps its state per-process, so never run
+  # the old and new worker side by side.
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: {{ include "stonker.name" . }}
-      app.kubernetes.io/instance: {{ .Release.Name }}
+      {{- include "stonker.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: worker
   template:
     metadata:
@@ -22,26 +22,37 @@ spec:
         {{- include "stonker.labels" . | nindent 8 }}
         app.kubernetes.io/component: worker
       annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
-        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- include "stonker.checksumAnnotations" . | nindent 8 }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
     spec:
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets: {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "stonker.podSpecCommon" . | nindent 6 }}
       initContainers:
         {{- include "stonker.waitForDb" . | nindent 8 }}
       containers:
         - name: worker
           image: {{ include "stonker.backendImage" . }}
           imagePullPolicy: {{ .Values.image.backend.pullPolicy }}
-          # Runs the daily price fetch + IBKR Flex pull. --time-limit recycles the
-          # process hourly so a fresh worker picks up new code/config.
-          command: ["php", "bin/console", "messenger:consume", "scheduler_default", "--time-limit=3600", "-v"]
-          env:
-            {{- include "stonker.databaseEnv" . | nindent 12 }}
-            {{- with (include "stonker.marketDataEnv" . | trim) }}
-            {{- . | nindent 12 }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # Runs the scheduled price fetch, IBKR Flex pull and broker-sync
+          # retries. --time-limit recycles the process so a fresh worker picks
+          # up new code/config.
+          command:
+            - php
+            - bin/console
+            - messenger:consume
+            - scheduler_default
+            - --time-limit={{ int .Values.worker.timeLimit }}
+            - -v
+            {{- range .Values.worker.extraArgs }}
+            - {{ . | quote }}
             {{- end }}
+          env:
+            {{- include "stonker.backendEnv" . | trim | nindent 12 }}
           envFrom:
             {{- include "stonker.envFrom" . | nindent 12 }}
           volumeMounts:

@@ -2,11 +2,40 @@ apiVersion: v2
 name: stonker
 description: Self-hosted stocks & ETF portfolio tracker (Symfony API + React SPA)
 type: application
-version: 0.1.1
-appVersion: "0.2.0"
+home: https://github.com/xvilo/stonker-backend
+sources:
+  - https://github.com/xvilo/stonker-backend
+  - https://github.com/xvilo/stonker-frontend
+version: 0.2.0
+# Backend version. The matching frontend version is image.frontend.tag in values.yaml.
+appVersion: "0.3.0"
 
 annotations:
   # Supported kind: added, changed, deprecated, removed, fixed and security
   artifacthub.io/changes: |
+    - kind: changed
+      description: "Update backend to 0.3.0 and frontend to 0.4.0 (manual broker sync re-run and automatic retry; adds a database migration)."
+    - kind: fixed
+      description: "Default backend image tag 0.2.0 did not exist; backend and frontend tags are now set separately."
+    - kind: fixed
+      description: "Default CORS origin escapes the ingress host, so dots no longer match any character."
+    - kind: fixed
+      description: "Pods restart when the JWT keys change."
+    - kind: fixed
+      description: "ingress.tls.secretName defaults to <fullname>-tls instead of an empty name."
     - kind: security
-      description: "Updated app Version."
+      description: "Plain-string database password and market-data API keys are stored in the chart Secret instead of the pod spec."
+    - kind: security
+      description: "No service account token is mounted; RuntimeDefault seccomp and allowPrivilegeEscalation false by default."
+    - kind: added
+      description: "existingSecret to load credentials (APP_SECRET, DATABASE_PASSWORD, API keys) from your own Secret."
+    - kind: added
+      description: "app.debug, app.defaultUri, env, envFrom, worker.timeLimit, worker.extraArgs and migrate.resources values."
+    - kind: added
+      description: "podAnnotations, podSecurityContext, securityContext, nodeSelector, tolerations, affinity, nameOverride and fullnameOverride."
+    - kind: added
+      description: "Optional NetworkPolicy (networkPolicy.enabled)."
+    - kind: added
+      description: "Frontend liveness probe, NOTES.txt and a rewritten README."
+    - kind: changed
+      description: "Rendering fails early when database.host or database.name is not set."

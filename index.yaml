@@ -106,6 +106,20 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: security
+          description: "Updated iSponsorBlockTV to 2.11.0 (fixes blind SSRF in DIAL auto discovery)."
+    apiVersion: v2
+    appVersion: 2.11.0
+    created: "2026-12-03T20:07:51.91184733Z"
+    description: SponsorBlock client for all YouTube TV clients.
+    digest: 0a3a3d6251c76ddebba14f169de0374dbe02ed6f6fc934c32e8260c18762775f
+    name: isponsorblocktv
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.0.6/isponsorblocktv-1.0.6.tgz
+    version: 1.0.6
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: security
           description: "Updated iSponsorBlockTV Version."
     apiVersion: v2
     appVersion: 2.9.0
@@ -888,4 +902,4 @@ entries:
     urls:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.1.0/symfony-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-02T17:46:58.089431202Z"
+generated: "2026-12-03T20:07:51.911951305Z"

@@ -1,2 +1,28 @@
-Thanks for deploying intel-gpu-exporter
-The service is now running on your cluster!
+intel-gpu-exporter is deployed as DaemonSet {{ include "intel-gpu-exporter.fullname" . }} in namespace {{ .Release.Namespace }}.
+{{- with .Values.nodeSelector }}
+It runs only on nodes matching:
+{{- range $k, $v := . }}
+  {{ $k }}={{ $v }}
+{{- end }}
+{{- end }}
+
+Check that a pod is running on every GPU node:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }} -o wide
+
+Look at the metrics:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "intel-gpu-exporter.fullname" . }} {{ .Values.service.port }}
+  curl -s http://127.0.0.1:{{ .Values.service.port }}/metrics | grep '^igpu_'
+{{- if .Values.serviceMonitor.enabled }}
+
+A ServiceMonitor was created in namespace {{ .Values.serviceMonitor.namespace | default .Release.Namespace }}. Make sure its labels match
+your Prometheus serviceMonitorSelector (set serviceMonitor.labels).
+{{- else }}
+
+The Service load balances over all nodes, so scrape the pods (or enable serviceMonitor.enabled
+with prometheus-operator) to get one series per node.
+{{- end }}
+{{- if .Values.securityContext.privileged }}
+
+Note: the exporter runs as a privileged container because intel_gpu_top needs access to the
+i915 perf counters. See "Security" in the chart README.
+{{- end }}

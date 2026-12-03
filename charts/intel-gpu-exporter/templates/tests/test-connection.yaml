@@ -6,10 +6,20 @@ metadata:
     {{- include "intel-gpu-exporter.labels" . | nindent 4 }}
   annotations:
     "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 spec:
+  automountServiceAccountToken: false
   containers:
     - name: wget
       image: busybox
       command: ['wget']
-      args: ['{{ include "intel-gpu-exporter.fullname" . }}:{{ .Values.service.port }}']
+      args: ['-q', '-O', '-', 'http://{{ include "intel-gpu-exporter.fullname" . }}:{{ .Values.service.port }}/metrics']
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 65534
+        capabilities:
+          drop:
+            - ALL
   restartPolicy: Never

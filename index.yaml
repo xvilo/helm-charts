@@ -106,6 +106,42 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: security
+          description: "config.json is now stored in a Secret instead of a ConfigMap; existingSecret can point to your own."
+        - kind: security
+          description: "Pod runs as non-root with a read-only root filesystem, no capabilities and no service account token."
+        - kind: added
+          description: "Config options minimum_skip_length, auto_play, join_name, use_proxy and sponsorblock_api_url."
+        - kind: added
+          description: "env, envFrom, debug, httpTracing and extraArgs values."
+        - kind: added
+          description: "Optional NetworkPolicy (networkPolicy.enabled)."
+        - kind: changed
+          description: "Default skip_categories adds hook and drops poi_highlight, which is not a skip category."
+        - kind: fixed
+          description: "Pod restarts when the config changes."
+        - kind: fixed
+          description: "Config resource is named per release, so several releases can share a namespace."
+        - kind: fixed
+          description: "Recreate strategy, so two pods never control the same device during an upgrade."
+        - kind: fixed
+          description: "serviceAccount values now create a ServiceAccount; unused replicaCount removed."
+    apiVersion: v2
+    appVersion: 2.11.0
+    created: "2026-12-03T20:17:49.935859202Z"
+    description: SponsorBlock client for all YouTube TV clients.
+    digest: e81cdd0aa290795faf213f027cc46954bc458782da5ac7d95b533638fd26f8a4
+    home: https://github.com/dmunozv04/iSponsorBlockTV
+    icon: https://raw.githubusercontent.com/ajayyy/SponsorBlock/master/public/icons/LogoSponsorBlocker256px.png
+    name: isponsorblocktv
+    sources:
+    - https://github.com/dmunozv04/iSponsorBlockTV
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-1.1.0/isponsorblocktv-1.1.0.tgz
+    version: 1.1.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: security
           description: "Updated iSponsorBlockTV to 2.11.0 (fixes blind SSRF in DIAL auto discovery)."
     apiVersion: v2
     appVersion: 2.11.0
@@ -902,4 +938,4 @@ entries:
     urls:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.1.0/symfony-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T20:07:51.911951305Z"
+generated: "2026-12-03T20:17:49.935967674Z"

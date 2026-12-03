@@ -5,15 +5,23 @@ metadata:
   labels:
     {{- include "iSponsorBlockTV.labels" . | nindent 4 }}
 spec:
+  # Only one instance may be connected to a device at a time, so never run
+  # the old and new pod side by side during an upgrade.
+  replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       {{- include "iSponsorBlockTV.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
       annotations:
+        {{- if not .Values.existingSecret }}
+        checksum/config: {{ include "iSponsorBlockTV.configJson" . | sha256sum }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
       labels:
         {{- include "iSponsorBlockTV.selectorLabels" . | nindent 8 }}
     spec:
@@ -21,6 +29,8 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      serviceAccountName: {{ include "iSponsorBlockTV.serviceAccountName" . }}
+      automountServiceAccountToken: false
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
@@ -29,12 +39,30 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:v{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- $args := list }}
+          {{- if .Values.debug }}{{ $args = append $args "--debug" }}{{ end }}
+          {{- if .Values.httpTracing }}{{ $args = append $args "--http-tracing" }}{{ end }}
+          {{- $args = concat $args .Values.extraArgs }}
+          {{- with $args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: {{ template "iSponsorBlockTV.name" . }}-config
+            - name: config
               mountPath: /app/data/
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -48,9 +76,11 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        - name: {{ template "iSponsorBlockTV.name" . }}-config
-          configMap:
-            name: {{ template "iSponsorBlockTV.name" . }}-config
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          secret:
+            secretName: {{ include "iSponsorBlockTV.configSecretName" . }}
             items:
               - key: config.json
                 path: config.json

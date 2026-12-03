@@ -1,6 +1,10 @@
 apiVersion: v2
 name: isponsorblocktv
 description: SponsorBlock client for all YouTube TV clients.
+icon: https://raw.githubusercontent.com/ajayyy/SponsorBlock/master/public/icons/LogoSponsorBlocker256px.png
+home: https://github.com/dmunozv04/iSponsorBlockTV
+sources:
+  - https://github.com/dmunozv04/iSponsorBlockTV
 
 # A chart can be either an 'application' or a 'library' chart.
 #
@@ -15,7 +19,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 1.0.6
+version: 1.1.0
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
@@ -28,3 +32,23 @@ annotations:
   artifacthub.io/changes: |
     - kind: security
       description: "Updated iSponsorBlockTV to 2.11.0 (fixes blind SSRF in DIAL auto discovery)."
+    - kind: security
+      description: "config.json is now stored in a Secret instead of a ConfigMap; existingSecret can point to your own."
+    - kind: security
+      description: "Pod runs as non-root with a read-only root filesystem, no capabilities and no service account token."
+    - kind: added
+      description: "Config options minimum_skip_length, auto_play, join_name, use_proxy and sponsorblock_api_url."
+    - kind: added
+      description: "env, envFrom, debug, httpTracing and extraArgs values."
+    - kind: added
+      description: "Optional NetworkPolicy (networkPolicy.enabled)."
+    - kind: changed
+      description: "Default skip_categories adds hook and drops poi_highlight, which is not a skip category."
+    - kind: fixed
+      description: "Pod restarts when the config changes."
+    - kind: fixed
+      description: "Config resource is named per release, so several releases can share a namespace."
+    - kind: fixed
+      description: "Recreate strategy, so two pods never control the same device during an upgrade."
+    - kind: fixed
+      description: "serviceAccount values now create a ServiceAccount; unused replicaCount removed."

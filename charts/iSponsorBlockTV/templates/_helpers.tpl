@@ -60,3 +60,20 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Rendered config.json. Fails early on combinations the app rejects at startup.
+*/}}
+{{- define "iSponsorBlockTV.configJson" -}}
+{{- if and .Values.config.channel_whitelist (not .Values.config.apikey) }}
+{{- fail "config.channel_whitelist requires config.apikey (a YouTube Data API key)" }}
+{{- end }}
+{{- .Values.config | toPrettyJson }}
+{{- end }}
+
+{{/*
+Name of the Secret holding config.json
+*/}}
+{{- define "iSponsorBlockTV.configSecretName" -}}
+{{- default (printf "%s-config" (include "iSponsorBlockTV.fullname" .)) .Values.existingSecret }}
+{{- end }}

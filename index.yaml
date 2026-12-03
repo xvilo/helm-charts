@@ -92,45 +92,6 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/airtrail-0.1.0/airtrail-0.1.0.tgz
     version: 0.1.0
   intel-gpu-exporter:
-  - annotations:
-      artifacthub.io/changes: |
-        - kind: changed
-          description: "Image is pinned by digest to the current Docker Hub \"latest\" build (image.digest); set it to \"\" to pull by tag."
-        - kind: security
-          description: "ServiceAccount token is no longer mounted (serviceAccount.automount defaults to false); root filesystem is read-only."
-        - kind: added
-          description: "Optional prometheus-operator ServiceMonitor (serviceMonitor.enabled) with a node label per target."
-        - kind: added
-          description: "Optional NetworkPolicy (networkPolicy.enabled) allowing only ingress to the metrics port."
-        - kind: added
-          description: "refreshPeriodMs, env, envFrom, priorityClassName and service.annotations values."
-        - kind: added
-          description: "Liveness and readiness probes on /metrics."
-        - kind: fixed
-          description: "Container port is always 9100, so changing service.port no longer breaks the pod."
-        - kind: removed
-          description: "valuesSchema.yaml, which Helm never read."
-    apiVersion: v2
-    appVersion: latest
-    created: "2026-12-03T20:26:12.334944624Z"
-    description: Prometheus exporter for Intel GPU metrics from intel_gpu_top, run
-      as a DaemonSet on Intel GPU nodes.
-    digest: 6a9bed6bd248cb4eb2a7b8bd6d9ca4235dcf2759558382084681df9ca050f579
-    home: https://github.com/AndrewGolikov55/intel-gpu-exporter
-    icon: https://raw.githubusercontent.com/cncf/artwork/main/projects/prometheus/icon/color/prometheus-icon-color.png
-    keywords:
-    - intel
-    - gpu
-    - prometheus
-    - exporter
-    name: intel-gpu-exporter
-    sources:
-    - https://github.com/AndrewGolikov55/intel-gpu-exporter
-    - https://hub.docker.com/r/andrewgolikov55/intel-gpu-exporter
-    type: application
-    urls:
-    - https://github.com/xvilo/helm-charts/releases/download/intel-gpu-exporter-0.2.0/intel-gpu-exporter-0.2.0.tgz
-    version: 0.2.0
   - apiVersion: v2
     appVersion: latest
     created: "2025-10-09T14:35:51.542614868Z"
@@ -349,6 +310,47 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/isponsorblocktv-0.1.0/isponsorblocktv-0.1.0.tgz
     version: 0.1.0
   jackett:
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: "Updated Jackett to 0.25.84 (now built on .NET 10)."
+        - kind: added
+          description: "jackett.puid, pgid, tz, umask, autoUpdate and runOpts for the linuxserver.io image settings."
+        - kind: added
+          description: "env, envFrom, containerPort, service.annotations and service.nodePort values."
+        - kind: added
+          description: "Startup, liveness and readiness probes on Jackett's /health endpoint, enabled by default."
+        - kind: added
+          description: "persistence.enabled, existingClaim and annotations."
+        - kind: added
+          description: "runVolume for running with a read-only root filesystem or as non-root."
+        - kind: added
+          description: "Optional NetworkPolicy (networkPolicy.enabled)."
+        - kind: added
+          description: "Chart README."
+        - kind: security
+          description: "The service account token is no longer mounted into the pod."
+        - kind: fixed
+          description: "Recreate strategy, so the old and new pod never share /config during an upgrade."
+        - kind: fixed
+          description: "Container port no longer follows service.port; changing the service port no longer breaks the pod."
+        - kind: fixed
+          description: "Helm test checks /health instead of following redirects from /."
+    apiVersion: v2
+    appVersion: 0.25.84
+    created: "2026-12-03T20:26:24.08659327Z"
+    description: API Support for your favorite torrent trackers
+    digest: 2ed0d08346219349ed2aa35ca4345a54cd0041861b91debcdb98e8c222579c35
+    home: https://github.com/Jackett/Jackett
+    icon: https://raw.githubusercontent.com/Jackett/Jackett/master/src/Jackett.Common/Content/jacket_medium.png
+    name: jackett
+    sources:
+    - https://github.com/Jackett/Jackett
+    - https://github.com/linuxserver/docker-jackett
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/jackett-1.4.0/jackett-1.4.0.tgz
+    version: 1.4.0
   - apiVersion: v2
     appVersion: 0.24.2092
     created: "2026-06-21T07:07:20.947987716Z"
@@ -977,4 +979,4 @@ entries:
     urls:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.1.0/symfony-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T20:26:12.335193983Z"
+generated: "2026-12-03T20:26:24.086809247Z"

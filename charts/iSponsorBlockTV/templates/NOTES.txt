@@ -1,2 +1,10 @@
-Thanks for deploying iSponsorBlockTV
-The service is now running on your cluster!
+iSponsorBlockTV {{ .Chart.AppVersion }} is deployed as {{ include "iSponsorBlockTV.fullname" . }}.
+{{- if and (not .Values.existingSecret) (not .Values.config.devices) }}
+
+WARNING: config.devices is empty. iSponsorBlockTV exits when no device is
+configured, so the pod will restart until you add one. See "Pairing a device"
+in the chart README to get a screen_id.
+{{- end }}
+
+Follow the logs with:
+  kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "iSponsorBlockTV.fullname" . }} -f

@@ -2,12 +2,18 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
+# Rendered as /app/data/config.json and stored in a Secret, because it holds
+# the YouTube API key and device screen IDs.
 config:
+  # Devices to connect to. Get a screen_id by pairing (see the chart README).
+  # offset is in milliseconds.
   devices: []
     # - screen_id: "xxxxxxxxxx"
     #   name: "Apple TV 4K"
     #   offset: 0
+  # YouTube Data API key. Required when channel_whitelist is set.
   apikey: ""
+  # SponsorBlock categories to skip.
   skip_categories:
     - "sponsor"
     - "selfpromo"
@@ -16,25 +22,56 @@ config:
     - "music_offtopic"
     - "interaction"
     - "exclusive_access"
-    - "poi_highlight"
     - "preview"
     - "filler"
+    - "hook"
+  # Channels whose videos are never skipped. Requires apikey.
   channel_whitelist: []
+    # - id: "UCxxxxxxxxxxxxxxxxxxxxxx"
+    #   name: "Some channel"
+  # Report skips back to SponsorBlock.
   skip_count_tracking: true
+  # Mute ads while they play.
   mute_ads: true
+  # Press "Skip Ad" as soon as it is available.
   skip_ads: true
+  # Don't skip segments shorter than this many seconds.
+  minimum_skip_length: 1
+  # Keep YouTube autoplay enabled on the device.
+  auto_play: true
+  # Name shown on the TV when iSponsorBlockTV connects.
+  join_name: "iSponsorBlockTV"
+  # Honour HTTP_PROXY / HTTPS_PROXY / NO_PROXY from the environment (set them in env).
+  use_proxy: false
+  # SponsorBlock API server. Change to use a mirror.
+  sponsorblock_api_url: "https://sponsor.ajay.app/api/"
 
-replicaCount: 1
+# Use an existing Secret with a config.json key instead of rendering config.
+# When set, the config block above is ignored.
+existingSecret: ""
 
 image:
   repository: ghcr.io/dmunozv04/isponsorblocktv
   pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
+  # Overrides the image tag whose default is the chart appVersion (without the "v" prefix).
   tag: ""
 
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
+
+# Pass --debug for verbose logging.
+debug: false
+# Pass --http-tracing to log every HTTP request and response.
+httpTracing: false
+# Additional command line arguments.
+extraArgs: []
+
+# Extra environment variables, e.g. HTTPS_PROXY together with config.use_proxy.
+env: []
+  # - name: HTTPS_PROXY
+  #   value: "http://proxy.example:3128"
+envFrom: []
 
 serviceAccount:
   # Specifies whether a service account should be created
@@ -47,23 +84,46 @@ serviceAccount:
 
 podAnnotations: {}
 
-podSecurityContext: {}
-  # fsGroup: 2000
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
 
 resources: {}
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
   # limits:
-  #   cpu: 100m
   #   memory: 128Mi
   # requests:
-  #   cpu: 100m
-  #   memory: 128Mi
+  #   cpu: 10m
+  #   memory: 64Mi
 
 nodeSelector: {}
 
 tolerations: []
 
 affinity: {}
+
+# Restrict the pod's traffic. iSponsorBlockTV needs no inbound traffic and only
+# outbound DNS and HTTPS (YouTube, SponsorBlock).
+networkPolicy:
+  enabled: false
+  # Allow DNS to any destination on port 53 (UDP and TCP).
+  allowDNS: true
+  # Destinations allowed on port 443. Defaults to anything outside the cluster's private ranges.
+  egressCIDRs:
+    - cidr: 0.0.0.0/0
+      except:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+  # Extra egress rules, appended as-is (e.g. to reach an HTTP proxy).
+  extraEgress: []

@@ -1,59 +1,95 @@
 # iSponsorBlockTV Helm Chart
 
-This repository contains a Helm chart for iSponsorBlockTV.
+Helm chart for [iSponsorBlockTV](https://github.com/dmunozv04/iSponsorBlockTV), which connects to the YouTube app on your TV and skips SponsorBlock segments and ads.
 
 ## Prerequisites
 
-- Kubernetes 1.12+
-- Helm 3.1.0
+- Kubernetes 1.19+
+- Helm 3.1.0+
 
 ## Installing the Chart
 
-To install the chart with the release name `my-release`:
-
 ```bash
 helm repo add xvilo https://xvilo.github.io/helm-charts
-helm install my-release xvilo/isponsorblocktv
+helm install my-release xvilo/isponsorblocktv -f my-values.yaml
 ```
 
-This command deploys iSponsorBlockTV on the Kubernetes cluster with the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
+At least one device in `config.devices` is required; without one the app exits and the pod restarts.
+
+## Pairing a device
+
+You need a `screen_id` for every device. Run the setup in a throwaway pod, pair with the code shown in the YouTube app's settings (Settings → Link with TV code), and copy the printed config into your values:
+
+```bash
+kubectl run isponsorblocktv-setup --rm -it --restart=Never \
+  --image=ghcr.io/dmunozv04/isponsorblocktv:v2.11.0 \
+  --command -- sh -c 'python3 main.pyc --data /tmp setup-cli && cat /tmp/config.json'
+```
+
+Auto discovery during setup only finds devices on the same network as the pod; pairing with a TV code works from anywhere.
 
 ## Uninstalling the Chart
-
-To uninstall/delete the `my-release` deployment:
 
 ```bash
 helm delete my-release
 ```
 
-This command removes all the Kubernetes components associated with the chart and deletes the release.
-
 ## Configuration
 
-The following table lists the configurable parameters of the iSponsorBlockTV chart and their default values.
+### App configuration
+
+`config` is rendered as `config.json` and stored in a Secret. To manage it yourself, create a Secret with a `config.json` key and set `existingSecret`; the `config` block is then ignored.
 
 | Parameter | Description | Default |
 | --------- | ----------- | ------- |
-| `config.devices` | List of devices to be configured | `[]` |
-| `config.apikey` | API key for iSponsorBlockTV | `""` |
-| `config.skip_categories` | Categories to be skipped | `["sponsor", "selfpromo", "intro", "outro", "music_offtopic", "interaction", "exclusive_access", "poi_highlight", "preview", "filler"]` |
-| `config.channel_whitelist` | List of channels to be whitelisted | `[]` |
-| `config.skip_count_tracking` | Enable/Disable skip count tracking | `true` |
-| `config.mute_ads` | Enable/Disable ad muting | `true` |
-| `config.skip_ads` | Enable/Disable ad skipping | `true` |
+| `config.devices` | Devices to connect to: `screen_id`, `name`, `offset` (ms) | `[]` |
+| `config.apikey` | YouTube Data API key, required for `channel_whitelist` | `""` |
+| `config.skip_categories` | SponsorBlock categories to skip | `[sponsor, selfpromo, intro, outro, music_offtopic, interaction, exclusive_access, preview, filler, hook]` |
+| `config.channel_whitelist` | Channels never skipped: `id`, `name` | `[]` |
+| `config.skip_count_tracking` | Report skips back to SponsorBlock | `true` |
+| `config.mute_ads` | Mute ads | `true` |
+| `config.skip_ads` | Press "Skip Ad" when available | `true` |
+| `config.minimum_skip_length` | Don't skip segments shorter than this (seconds) | `1` |
+| `config.auto_play` | Keep autoplay enabled on the device | `true` |
+| `config.join_name` | Name shown on the TV when connecting | `iSponsorBlockTV` |
+| `config.use_proxy` | Use `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` from `env` | `false` |
+| `config.sponsorblock_api_url` | SponsorBlock API server | `https://sponsor.ajay.app/api/` |
+| `existingSecret` | Existing Secret with a `config.json` key | `""` |
 
-You can specify each parameter using the `--set key=value[,key=value]` argument to `helm install`. For example,
+### Deployment
 
-```bash
-helm install my-release xvilo/isponsorblocktv --set config.apikey=yourapikey
+| Parameter | Description | Default |
+| --------- | ----------- | ------- |
+| `image.repository` | Image repository | `ghcr.io/dmunozv04/isponsorblocktv` |
+| `image.tag` | Image tag without the `v` prefix | chart `appVersion` |
+| `image.pullPolicy` | Image pull policy | `IfNotPresent` |
+| `imagePullSecrets` | Image pull secrets | `[]` |
+| `debug` | Pass `--debug` | `false` |
+| `httpTracing` | Pass `--http-tracing` | `false` |
+| `extraArgs` | Extra command line arguments | `[]` |
+| `env` | Extra environment variables | `[]` |
+| `envFrom` | Extra environment sources | `[]` |
+| `serviceAccount.create` | Create a ServiceAccount (its token is never mounted) | `true` |
+| `serviceAccount.name` | ServiceAccount name | generated |
+| `serviceAccount.annotations` | ServiceAccount annotations | `{}` |
+| `podAnnotations` | Pod annotations | `{}` |
+| `podSecurityContext` | Pod security context | non-root (1000), `RuntimeDefault` seccomp |
+| `securityContext` | Container security context | read-only root FS, no privilege escalation, all capabilities dropped |
+| `resources` | Resource requests and limits | `{}` |
+| `nodeSelector`, `tolerations`, `affinity` | Scheduling | empty |
+| `networkPolicy.enabled` | Create a NetworkPolicy: no ingress, egress only DNS and HTTPS | `false` |
+| `networkPolicy.allowDNS` | Allow egress on port 53 | `true` |
+| `networkPolicy.egressCIDRs` | `ipBlock`s allowed on port 443 | `0.0.0.0/0` except private ranges |
+| `networkPolicy.extraEgress` | Extra egress rules | `[]` |
+
+The deployment always runs a single pod with the `Recreate` strategy, since two instances connected to the same device would fight over it. Changing `config` restarts the pod.
+
+### Using a proxy
+
+```yaml
+config:
+  use_proxy: true
+env:
+  - name: HTTPS_PROXY
+    value: http://proxy.example:3128
 ```
-
-Alternatively, a YAML file that specifies the values for the parameters can be provided while installing the chart. For example,
-
-```bash
-helm install my-release -f values.yaml xvilo/isponsorblocktv
-```
-
-> **Tip**: You can use the default [values.yaml](values.yaml)
-
-For more information on configuring your iSponsorBlockTV deployment, refer to the [values.yaml](values.yaml) file in this repository.

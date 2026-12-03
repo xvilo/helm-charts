@@ -1,47 +1,6 @@
 apiVersion: v1
 entries:
   airtrail:
-  - annotations:
-      artifacthub.io/changes: |
-        - kind: changed
-          description: "Updated AirTrail to 3.14.0 (roles and permissions, REST API and MCP server, configurable basemaps, calendar feed)."
-        - kind: security
-          description: "Inline database password, database URL, OAuth client secret and API keys are stored in a Secret instead of plain env; existingSecret can point to your own."
-        - kind: security
-          description: "Pod runs as UID 1000 with a read-only root filesystem, no capabilities, RuntimeDefault seccomp and no service account token."
-        - kind: added
-          description: "Settings for integrations (AeroDataBox, OpenAIP, aircraft photos), basemaps, addressHeader, xffDepth, bodySizeLimit and oauth.allowInsecureHttp."
-        - kind: added
-          description: "database.url, env, envFrom, extraVolumes, extraVolumeMounts, podLabels, configurable probes and strategy, ServiceAccount."
-        - kind: added
-          description: "Optional NetworkPolicy (networkPolicy.enabled)."
-        - kind: changed
-          description: "origin defaults to the ingress host; Recreate deployment strategy."
-        - kind: fixed
-          description: "Probes use the /api/ping health endpoint, with a startup probe that allows time for migrations."
-        - kind: fixed
-          description: "image.tag with a leading v no longer renders as vv; empty ingress.tls.secretName is omitted."
-        - kind: fixed
-          description: "Pod restarts when the Secret contents change."
-    apiVersion: v2
-    appVersion: 3.14.0
-    created: "2026-12-03T20:26:39.973583231Z"
-    description: A modern, open-source personal flight tracking system.
-    digest: 7d9e4da1efcf17fc79eccd0bc20ed3902ce0bf654f8f6a0ecc407d27c7c99813
-    home: https://airtrail.johan.ohly.dk
-    icon: https://raw.githubusercontent.com/johanohly/AirTrail/main/static/icon-512.png
-    keywords:
-    - airtrail
-    - flights
-    - travel
-    - self-hosted
-    name: airtrail
-    sources:
-    - https://github.com/johanohly/AirTrail
-    type: application
-    urls:
-    - https://github.com/xvilo/helm-charts/releases/download/airtrail-0.4.0/airtrail-0.4.0.tgz
-    version: 0.4.0
   - apiVersion: v2
     appVersion: 3.11.1
     created: "2026-10-10T08:45:16.315568797Z"
@@ -469,6 +428,48 @@ entries:
     - https://github.com/xvilo/helm-charts/releases/download/mastodon-0.1.0/mastodon-0.1.0.tgz
     version: 0.1.0
   stonker:
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: "Update backend to 0.3.0 and frontend to 0.4.0 (manual broker sync re-run and automatic retry; adds a database migration)."
+        - kind: fixed
+          description: "Default backend image tag 0.2.0 did not exist; backend and frontend tags are now set separately."
+        - kind: fixed
+          description: "Default CORS origin escapes the ingress host, so dots no longer match any character."
+        - kind: fixed
+          description: "Pods restart when the JWT keys change."
+        - kind: fixed
+          description: "ingress.tls.secretName defaults to <fullname>-tls instead of an empty name."
+        - kind: security
+          description: "Plain-string database password and market-data API keys are stored in the chart Secret instead of the pod spec."
+        - kind: security
+          description: "No service account token is mounted; RuntimeDefault seccomp and allowPrivilegeEscalation false by default."
+        - kind: added
+          description: "existingSecret to load credentials (APP_SECRET, DATABASE_PASSWORD, API keys) from your own Secret."
+        - kind: added
+          description: "app.debug, app.defaultUri, env, envFrom, worker.timeLimit, worker.extraArgs and migrate.resources values."
+        - kind: added
+          description: "podAnnotations, podSecurityContext, securityContext, nodeSelector, tolerations, affinity, nameOverride and fullnameOverride."
+        - kind: added
+          description: "Optional NetworkPolicy (networkPolicy.enabled)."
+        - kind: added
+          description: "Frontend liveness probe, NOTES.txt and a rewritten README."
+        - kind: changed
+          description: "Rendering fails early when database.host or database.name is not set."
+    apiVersion: v2
+    appVersion: 0.3.0
+    created: "2026-12-03T20:26:52.781626872Z"
+    description: Self-hosted stocks & ETF portfolio tracker (Symfony API + React SPA)
+    digest: 4074d1f8bdb8bcfb28ece01300bbfe5e39c12a4fc30d6f4729dc6286bcf24c39
+    home: https://github.com/xvilo/stonker-backend
+    name: stonker
+    sources:
+    - https://github.com/xvilo/stonker-backend
+    - https://github.com/xvilo/stonker-frontend
+    type: application
+    urls:
+    - https://github.com/xvilo/helm-charts/releases/download/stonker-0.2.0/stonker-0.2.0.tgz
+    version: 0.2.0
   - annotations:
       artifacthub.io/changes: |
         - kind: security
@@ -979,4 +980,4 @@ entries:
     urls:
     - https://github.com/xvilo/helm-charts/releases/download/symfony-app-0.1.0/symfony-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T20:26:39.973741038Z"
+generated: "2026-12-03T20:26:52.781818169Z"
